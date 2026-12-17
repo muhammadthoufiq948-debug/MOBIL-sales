@@ -5,6 +5,7 @@ import { useStore } from '../context/StoreContext';
 import { api, formatPrice } from '../lib/api';
 import ProductCard from '../components/ProductCard';
 import { Reveal } from '../components/ScrollEffects';
+import Hero3DShowcase from '../components/Hero3DShowcase';
 
 export default function HomePage() {
   const { bootstrap } = useStore();
@@ -51,6 +52,9 @@ export default function HomePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-6">
+      {/* 3D Scroll & Tilt Device Showcase (Phones, Laptops, Pads & Audio) */}
+      <Hero3DShowcase />
+
       {/* Side-by-Side Promotional Banner Cards (Horizontal scroll on mobile, grid on desktop) */}
       {banners.length > 0 && (
         <section className="animate-fade-slide-up">
