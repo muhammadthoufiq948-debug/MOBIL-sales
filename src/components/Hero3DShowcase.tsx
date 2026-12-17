@@ -49,32 +49,32 @@ export default function Hero3DShowcase() {
     setTilt({ x: ny * -10, y: nx * 14 });
   };
 
-  // Smooth continuous 3D showcase turn (shows Burgundy back & XDR front) + scroll rotation
-  const rotY = Math.sin(autoTick * 0.65) * 165 + tilt.y + scrollProgress * 180;
-  const rotX = 8 + Math.cos(autoTick * 0.5) * 6 + tilt.x - scrollProgress * 8;
+  // Smooth continuous 3D turn showing Burgundy Titanium back & XDR front
+  const rotY = 180 + Math.sin(autoTick * 0.55) * 165 + tilt.y + scrollProgress * 180;
+  const rotX = 6 + Math.cos(autoTick * 0.5) * 5 + tilt.x - scrollProgress * 8;
   const floatY = Math.sin(autoTick * 1.3) * 8;
 
   return (
-    <div ref={trackRef} className="relative w-full min-h-[145vh] md:min-h-[160vh]">
+    <div ref={trackRef} className="relative w-full min-h-[140vh] md:min-h-[155vh]">
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#120308] via-[#340919] to-[#090205] text-white py-8 sm:py-12 px-4 sm:px-8 border-y border-rose-500/20 shadow-2xl"
+        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#040b1f] via-[#0e2a6d] to-[#050d26] text-white py-8 sm:py-12 px-4 sm:px-8 border-y border-blue-400/20 shadow-2xl"
       >
-        {/* Burgundy & Rose-Gold Studio Rim Glows */}
-        <div className="absolute -top-28 left-1/4 w-96 h-96 bg-rose-600/25 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-28 right-1/4 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
+        {/* Blue Gradient Studio Rim Glows */}
+        <div className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-28 right-1/4 w-96 h-96 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[430px] sm:min-h-[490px]">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[440px] sm:min-h-[500px]">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-rose-500/20 border border-rose-400/30 px-3 py-1 rounded-full text-[11px] font-bold text-rose-200 tracking-wide">
+              <span className="inline-flex items-center gap-1.5 bg-blue-500/20 border border-sky-400/30 px-3 py-1 rounded-full text-[11px] font-bold text-sky-200 tracking-wide">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" /> NEW EDITION • DEEP BURGUNDY TITANIUM
               </span>
               <a
                 href="#store-deals"
-                className="text-xs text-rose-200 hover:text-white inline-flex items-center gap-1 font-semibold"
+                className="text-xs text-sky-200 hover:text-white inline-flex items-center gap-1 font-semibold"
               >
                 Skip to Store <ChevronDown className="w-3.5 h-3.5" />
               </a>
@@ -87,7 +87,7 @@ export default function Hero3DShowcase() {
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base text-rose-100/80 max-w-lg leading-relaxed">
+            <p className="text-sm sm:text-base text-blue-100/85 max-w-lg leading-relaxed">
               Crafted in aerospace-grade Deep Burgundy Titanium with a next-gen Pro Camera plateau, ultra-thin bezels, and Mobil Corner Assured delivery.
             </p>
 
@@ -106,7 +106,7 @@ export default function Hero3DShowcase() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 to="/category/mobiles-tablets"
-                className="bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 shadow-lg transition"
+                className="bg-[#2874f0] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 shadow-lg transition"
               >
                 Shop Flagship Mobiles <ArrowRight className="w-4 h-4" />
               </Link>
@@ -119,19 +119,19 @@ export default function Hero3DShowcase() {
             </div>
           </div>
 
-          {/* Right Solid 3D Rotating iPhone 18 Pro Max (Burgundy) */}
+          {/* Right Full-Size 3D Rotating iPhone 18 Pro Max (Burgundy) */}
           <div
-            className="lg:col-span-6 h-[350px] sm:h-[430px] flex items-center justify-center relative"
+            className="lg:col-span-6 h-[370px] sm:h-[450px] flex items-center justify-center relative"
             style={{ perspective: '1400px' }}
           >
             {/* Studio Pedestal Glow */}
             <div
-              className="absolute bottom-6 w-60 h-16 rounded-full bg-rose-500/35 blur-2xl pointer-events-none"
+              className="absolute bottom-6 w-64 h-16 rounded-full bg-sky-400/30 blur-2xl pointer-events-none"
               style={{ transform: `scale(${1 - Math.abs(floatY) * 0.01})` }}
             />
 
             <div
-              className="relative w-48 h-[335px] sm:w-56 sm:h-[385px]"
+              className="relative w-52 h-[355px] sm:w-60 sm:h-[410px]"
               style={{
                 transformStyle: 'preserve-3d',
                 transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
@@ -139,10 +139,10 @@ export default function Hero3DShowcase() {
             >
               {/* FRONT FACE: Super Retina XDR Display */}
               <div
-                className="absolute inset-0 rounded-[38px] bg-[#1a050b] p-1.5 border-[4px] border-[#6e2238] shadow-2xl overflow-hidden"
+                className="absolute inset-0 rounded-[40px] bg-[#1a050b] p-1.5 border-[4px] border-[#7b2840] shadow-2xl overflow-hidden"
                 style={{ backfaceVisibility: 'hidden', transform: 'translateZ(6px)' }}
               >
-                <div className="w-full h-full rounded-[31px] bg-gradient-to-b from-[#4c0519] via-[#881337] to-[#1f0610] flex flex-col items-center justify-between p-4 relative overflow-hidden">
+                <div className="w-full h-full rounded-[33px] bg-gradient-to-b from-[#4c0519] via-[#881337] to-[#1f0610] flex flex-col items-center justify-between p-5 relative overflow-hidden">
                   {/* Dynamic Island */}
                   <div className="w-20 h-5 rounded-full bg-black mx-auto shadow-inner" />
                   <div className="text-center space-y-1.5 my-auto">
@@ -160,9 +160,9 @@ export default function Hero3DShowcase() {
                 </div>
               </div>
 
-              {/* BACK FACE: Deep Burgundy Titanium + Pro Triple Camera */}
+              {/* BACK FACE: Full-Size Deep Burgundy Titanium + Pro Triple Camera */}
               <div
-                className="absolute inset-0 rounded-[38px] bg-gradient-to-br from-[#6d1831] via-[#4a0d1f] to-[#26040e] border-[4px] border-[#832842] shadow-2xl flex flex-col items-center justify-center relative overflow-hidden"
+                className="absolute inset-0 rounded-[40px] bg-gradient-to-br from-[#6e1732] via-[#4a0d1f] to-[#26040e] border-[4px] border-[#8b2b47] shadow-2xl flex flex-col items-center justify-center overflow-hidden"
                 style={{
                   backfaceVisibility: 'hidden',
                   transform: 'rotateY(180deg) translateZ(6px)'
@@ -172,27 +172,27 @@ export default function Hero3DShowcase() {
                 <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent pointer-events-none" />
 
                 {/* Pro Camera Plateau */}
-                <div className="absolute top-4 left-4 w-20 h-20 rounded-3xl bg-[#3d0a19]/95 border border-rose-300/30 shadow-xl grid grid-cols-2 gap-1.5 p-2.5">
+                <div className="absolute top-5 left-5 w-24 h-24 rounded-3xl bg-[#3d0a19]/95 border border-rose-300/35 shadow-xl grid grid-cols-2 gap-2 p-3">
                   <div className="rounded-full bg-slate-950 border-[2.5px] border-rose-300/60 shadow-inner flex items-center justify-center">
-                    <div className="w-2.5 h-2.5 rounded-full bg-sky-400/50" />
+                    <div className="w-3 h-3 rounded-full bg-sky-400/60" />
                   </div>
                   <div className="rounded-full bg-slate-950 border-[2.5px] border-rose-300/60 shadow-inner flex items-center justify-center">
-                    <div className="w-2.5 h-2.5 rounded-full bg-sky-400/50" />
+                    <div className="w-3 h-3 rounded-full bg-sky-400/60" />
                   </div>
                   <div className="rounded-full bg-slate-950 border-[2.5px] border-rose-300/60 shadow-inner flex items-center justify-center">
-                    <div className="w-2.5 h-2.5 rounded-full bg-sky-400/50" />
+                    <div className="w-3 h-3 rounded-full bg-sky-400/60" />
                   </div>
-                  <div className="flex flex-col items-center justify-center gap-1">
-                    <div className="w-2.5 h-2.5 rounded-full bg-amber-100/90" />
-                    <div className="w-2 h-2 rounded-full bg-slate-900 border border-white/20" />
+                  <div className="flex flex-col items-center justify-center gap-1.5">
+                    <div className="w-3 h-3 rounded-full bg-amber-100/90" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-slate-900 border border-white/25" />
                   </div>
                 </div>
 
                 {/* Center Emblem */}
-                <div className="w-12 h-12 rounded-full bg-rose-200/15 border border-rose-200/30 flex items-center justify-center mt-8">
-                  <Sparkles className="w-5 h-5 text-rose-200" />
+                <div className="w-14 h-14 rounded-full bg-rose-200/15 border border-rose-200/30 flex items-center justify-center mt-10">
+                  <Sparkles className="w-6 h-6 text-rose-200" />
                 </div>
-                <span className="text-[9px] font-bold tracking-[0.25em] text-rose-200/70 mt-3 uppercase">
+                <span className="text-[10px] font-bold tracking-[0.25em] text-rose-200/75 mt-3 uppercase">
                   Burgundy Titanium
                 </span>
               </div>
