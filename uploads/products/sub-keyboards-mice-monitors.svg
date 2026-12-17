@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="scr" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="28" fill="url(#g)"/>
+  <g transform="translate(120,100)">
+      <rect x="0" y="0" width="360" height="210" rx="10" fill="#0f172a" stroke="rgba(255,255,255,0.45)" stroke-width="4"/>
+      <rect x="10" y="10" width="340" height="190" rx="4" fill="url(#scr)"/>
+      <rect x="165" y="210" width="30" height="32" fill="#475569"/>
+      <rect x="115" y="240" width="130" height="10" rx="5" fill="#94a3b8"/>
+    </g>
+  <text x="300" y="455" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">Keyboards, Mice &amp; Monito</text>
+  <text x="300" y="492" font-family="Arial, sans-serif" font-size="17" fill="rgba(255,255,255,0.85)" text-anchor="middle">Mobiles &amp; Electronics</text>
+  <rect x="200" y="520" width="200" height="32" rx="16" fill="rgba(255,255,255,0.2)"/>
+  <text x="300" y="541" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">MOBIL CORNER ASSURED</text>
+</svg>

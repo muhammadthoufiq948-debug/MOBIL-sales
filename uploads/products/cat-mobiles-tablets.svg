@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="scr" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="28" fill="url(#g)"/>
+  <g transform="translate(215,75)">
+      <rect x="0" y="0" width="170" height="310" rx="26" fill="#0f172a" stroke="rgba(255,255,255,0.45)" stroke-width="4"/>
+      <rect x="10" y="10" width="150" height="290" rx="18" fill="url(#scr)"/>
+      <rect x="55" y="18" width="60" height="12" rx="6" fill="#0f172a"/>
+      <circle cx="48" cy="245" r="14" fill="rgba(255,255,255,0.22)"/>
+      <circle cx="85" cy="245" r="14" fill="rgba(255,255,255,0.22)"/>
+      <circle cx="122" cy="245" r="14" fill="rgba(255,255,255,0.22)"/>
+      <rect x="120" y="45" width="32" height="58" rx="8" fill="rgba(15,23,42,0.55)"/>
+      <circle cx="136" cy="59" r="6" fill="#38bdf8"/>
+      <circle cx="136" cy="77" r="6" fill="#38bdf8"/>
+      <circle cx="136" cy="93" r="5" fill="#94a3b8"/>
+    </g>
+  <text x="300" y="455" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">Mobiles &amp; Tablets</text>
+  <text x="300" y="492" font-family="Arial, sans-serif" font-size="17" fill="rgba(255,255,255,0.85)" text-anchor="middle">Mobiles &amp; Electronics</text>
+  <rect x="200" y="520" width="200" height="32" rx="16" fill="rgba(255,255,255,0.2)"/>
+  <text x="300" y="541" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">MOBIL CORNER ASSURED</text>
+</svg>

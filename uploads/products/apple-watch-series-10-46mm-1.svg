@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="scr" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="28" fill="url(#g)"/>
+  <g transform="translate(225,85)">
+      <rect x="42" y="0" width="66" height="270" rx="16" fill="#334155"/>
+      <rect x="12" y="55" width="126" height="150" rx="30" fill="#0f172a" stroke="#e2e8f0" stroke-width="5"/>
+      <rect x="24" y="67" width="102" height="126" rx="22" fill="url(#scr)"/>
+      <text x="75" y="142" font-family="Arial,sans-serif" font-size="28" font-weight="bold" fill="#fff" text-anchor="middle">10:09</text>
+    </g>
+  <text x="300" y="455" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">Apple Watch Series 10 GPS 46</text>
+  <text x="300" y="492" font-family="Arial, sans-serif" font-size="17" fill="rgba(255,255,255,0.85)" text-anchor="middle">MWWQ3HN/A</text>
+  <rect x="200" y="520" width="200" height="32" rx="16" fill="rgba(255,255,255,0.2)"/>
+  <text x="300" y="541" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">MOBIL CORNER ASSURED</text>
+</svg>
