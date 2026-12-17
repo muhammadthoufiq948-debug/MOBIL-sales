@@ -1,14 +1,20 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR, UPLOADS_DIR } from './db.js';
 import { seedDatabase } from './seed.js';
-import publicRoutes from './routes/public.js';
-import customerRoutes from './routes/customer.js';
-import adminRoutes from './routes/admin.js';
+import sqlitePublicRoutes from './routes/public.js';
+import sqliteCustomerRoutes from './routes/customer.js';
+import sqliteAdminRoutes from './routes/admin.js';
+import { connectMongo } from './mongo/connect.js';
+import { seedMongoIfEmpty } from './mongo/seed.js';
+import mongoPublicRoutes from './mongo/public.js';
+import mongoCustomerRoutes from './mongo/customer.js';
+import mongoAdminRoutes from './mongo/admin.js';
 
-seedDatabase();
+const USE_MONGO = Boolean(process.env.MONGODB_URI);
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -17,13 +23,47 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
+let mongoReadyPromise = null;
+async function ensureMongoReady() {
+  if (!mongoReadyPromise) {
+    mongoReadyPromise = (async () => {
+      await connectMongo();
+      await seedMongoIfEmpty();
+    })();
+  }
+  return mongoReadyPromise;
+}
+
+if (USE_MONGO) {
+  app.use('/api', async (_req, _res, next) => {
+    try {
+      await ensureMongoReady();
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+} else {
+  seedDatabase();
+}
+
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'VoltCart Marketplace API' });
+  res.json({
+    ok: true,
+    service: 'Mobil Corner Marketplace API',
+    database: USE_MONGO ? 'mongodb' : 'sqlite'
+  });
 });
 
-app.use('/api/public', publicRoutes);
-app.use('/api', customerRoutes);
-app.use('/api/admin', adminRoutes);
+if (USE_MONGO) {
+  app.use('/api/public', mongoPublicRoutes);
+  app.use('/api', mongoCustomerRoutes);
+  app.use('/api/admin', mongoAdminRoutes);
+} else {
+  app.use('/api/public', sqlitePublicRoutes);
+  app.use('/api', sqliteCustomerRoutes);
+  app.use('/api/admin', sqliteAdminRoutes);
+}
 
 const distDir = path.join(ROOT_DIR, 'dist');
 if (fs.existsSync(distDir)) {
@@ -39,6 +79,10 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`VoltCart server running at http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Mobil Corner server running at http://localhost:${PORT} (DB: ${USE_MONGO ? 'MongoDB' : 'SQLite'})`);
+  });
+}
+
+export default app;
