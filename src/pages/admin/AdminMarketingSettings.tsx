@@ -259,6 +259,7 @@ export function AdminSettingsPanel() {
         {[
           ['site_name', 'Website Name'],
           ['site_tagline', 'Tagline'],
+          ['hero_video_url', 'Hero 3D Scroll Video URL (.mp4 / .webm)'],
           ['promo_strip_text', 'Top Promo Strip Text'],
           ['contact_email', 'Support Email'],
           ['contact_phone', 'Support Phone'],
