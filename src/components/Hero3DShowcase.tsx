@@ -1,30 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowRight, ChevronDown, Smartphone, Laptop, Headphones } from 'lucide-react';
-
-const STAGES = [
-  {
-    badge: '01 • FLAGSHIP 5G MOBILES',
-    title: 'Titanium Phones. Pro Cameras.',
-    desc: 'Experience iPhone 16 Pro, Galaxy S24 Ultra, and OnePlus 5G flagships with Mobil Corner Assured warranty.',
-    cta: 'Shop Smartphones',
-    link: '/category/mobiles-tablets'
-  },
-  {
-    badge: '02 • PRO LAPTOPS & IPADS',
-    title: 'Featherlight Power. Built to Create.',
-    desc: 'Ultra-sharp OLED laptops, M-series iPads, and 180Hz gaming monitors engineered for speed.',
-    cta: 'Explore Laptops & Pads',
-    link: '/category/laptops-computers'
-  },
-  {
-    badge: '03 • AUDIO & SMART WEARABLES',
-    title: 'Studio Sound. All-Day Battery.',
-    desc: 'Active noise-cancelling AirPods, Sony headphones, and smartwatches with express 1-3 day delivery.',
-    cta: 'Shop Audio & Watches',
-    link: '/category/audio-wearables'
-  }
-];
+import { Sparkles, ArrowRight, ChevronDown, Cpu, BatteryCharging, Camera, Smartphone } from 'lucide-react';
 
 export default function Hero3DShowcase() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -32,7 +8,6 @@ export default function Hero3DShowcase() {
   const [autoTick, setAutoTick] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
-  // Continuous smooth auto-animation (works even without touching or scrolling)
   useEffect(() => {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
@@ -46,7 +21,6 @@ export default function Hero3DShowcase() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Scroll-scrubbed progress
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -72,43 +46,34 @@ export default function Hero3DShowcase() {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: ny * -8, y: nx * 10 });
+    setTilt({ x: ny * -10, y: nx * 14 });
   };
 
-  // Combine auto-cycle + scroll so it animates continuously on load AND responds to scroll
-  const autoCycle = (autoTick * 0.11) % 1;
-  const combined = scrollProgress > 0.03 ? scrollProgress : autoCycle;
-  const activeIdx = combined < 0.34 ? 0 : combined < 0.68 ? 1 : 2;
-  const stage = STAGES[activeIdx];
+  // Continuous explode <-> assemble cycle (0 = assembled phone, 1 = exploded 3D hardware layers)
+  const autoExplode = Math.sin(autoTick * 0.95) * 0.5 + 0.5;
+  const explode = scrollProgress > 0.05 ? Math.max(0, 1 - scrollProgress * 1.15) : autoExplode;
+  const isAssembled = explode < 0.25;
 
-  // Smooth continuous sine waves for 3D assembly & floating
-  const wave1 = Math.sin(autoTick * 1.4);
-  const wave2 = Math.cos(autoTick * 1.1);
-  const converge = Math.sin(autoTick * 0.7) * 0.5 + 0.5; // 0..1 smooth assembly pulse
+  const rotY = -28 + Math.sin(autoTick * 0.6) * 14 + tilt.y + scrollProgress * 28;
+  const rotX = 14 + Math.cos(autoTick * 0.5) * 5 + tilt.x - scrollProgress * 10;
 
   return (
     <div ref={trackRef} className="relative w-full min-h-[155vh] md:min-h-[175vh]">
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#040714] via-[#0c1b47] to-[#050816] text-white py-8 sm:py-12 px-4 sm:px-8 border-y border-white/10 shadow-2xl"
+        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#03050d] via-[#0a173b] to-[#040714] text-white py-8 sm:py-12 px-4 sm:px-8 border-y border-white/10 shadow-2xl"
       >
-        {/* Ambient glowing 3D aura */}
-        <div
-          className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"
-          style={{ transform: `translate(${wave1 * 35}px, ${wave2 * 25}px)` }}
-        />
-        <div
-          className="absolute -bottom-28 right-1/4 w-96 h-96 bg-indigo-500/25 rounded-full blur-3xl pointer-events-none"
-          style={{ transform: `translate(${-wave1 * 35}px, ${-wave2 * 25}px)` }}
-        />
+        {/* Ambient glows */}
+        <div className="absolute -top-24 left-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 right-1/4 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[420px] sm:min-h-[470px]">
-          {/* Left Animated Story Copy */}
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[430px] sm:min-h-[490px]">
+          {/* Left Copy */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-[11px] font-bold text-amber-300 tracking-wide">
-                <Sparkles className="w-3.5 h-3.5" /> {stage.badge}
+                <Sparkles className="w-3.5 h-3.5" /> {isAssembled ? 'ASSEMBLED TITANIUM FLAGSHIP' : '3D HARDWARE ARCHITECTURE'}
               </span>
               <a
                 href="#store-deals"
@@ -119,125 +84,131 @@ export default function Hero3DShowcase() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
-              {stage.title}
+              {isAssembled ? 'Pure Titanium. Ready in Your Hand.' : 'Every Layer Engineered to Perfection.'}
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 max-w-lg leading-relaxed">
-              {stage.desc}
+              Watch the Super Retina XDR OLED, A18 Pro Silicon, Triple-Lens Camera, and Titanium Chassis assemble together in real time.
             </p>
 
-            {/* Chapter Progress */}
-            <div className="flex items-center gap-2 pt-1 max-w-xs">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-1 flex-1 rounded-full bg-white/15 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      activeIdx === i ? 'w-full bg-amber-400' : activeIdx > i ? 'w-full bg-sky-400' : 'w-0'
-                    }`}
-                  />
-                </div>
-              ))}
+            {/* Layer callout pills */}
+            <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                <Smartphone className="w-4 h-4 text-sky-400 shrink-0" />
+                <span>6.3&quot; XDR OLED Display</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                <Cpu className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>A18 Pro Neural Chip</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                <Camera className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>48MP Triple Camera</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                <BatteryCharging className="w-4 h-4 text-purple-400 shrink-0" />
+                <span>MagSafe + Fast Charge</span>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                to={stage.link}
+                to="/product/apple-iphone-16-pro-256gb"
                 className="bg-[#2874f0] hover:bg-blue-600 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl inline-flex items-center gap-2 shadow-lg transition"
               >
-                {stage.cta} <ArrowRight className="w-4 h-4" />
+                Buy iPhone 16 Pro <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/products"
+                to="/category/mobiles-tablets"
                 className="bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl inline-flex items-center gap-2 transition"
               >
-                All Electronics
+                All Mobiles &amp; Pads
               </Link>
-            </div>
-
-            <div className="flex items-center gap-5 pt-2 text-xs text-slate-400">
-              <span className={`inline-flex items-center gap-1 ${activeIdx === 0 ? 'text-white font-bold' : ''}`}>
-                <Smartphone className="w-3.5 h-3.5" /> Phones
-              </span>
-              <span className={`inline-flex items-center gap-1 ${activeIdx === 1 ? 'text-white font-bold' : ''}`}>
-                <Laptop className="w-3.5 h-3.5" /> Laptops &amp; Pads
-              </span>
-              <span className={`inline-flex items-center gap-1 ${activeIdx === 2 ? 'text-white font-bold' : ''}`}>
-                <Headphones className="w-3.5 h-3.5" /> Audio &amp; Watches
-              </span>
             </div>
           </div>
 
-          {/* Right Full 3D Orbital & Assembly Stage */}
+          {/* Right True 3D Exploded-to-Assembled iPhone Stage */}
           <div
-            className="lg:col-span-7 h-[310px] sm:h-[400px] flex items-center justify-center relative"
+            className="lg:col-span-7 h-[340px] sm:h-[430px] flex items-center justify-center relative"
             style={{ perspective: '1400px' }}
           >
-            {/* Glowing 3D Ring */}
+            {/* 3D Pedestal Ring */}
             <div
-              className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border border-sky-400/20 shadow-[0_0_80px_rgba(56,189,248,0.18)] pointer-events-none"
-              style={{
-                transform: `rotateX(68deg) rotateZ(${autoTick * 18}deg)`
-              }}
+              className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-sky-400/25 shadow-[0_0_90px_rgba(56,189,248,0.2)] pointer-events-none"
+              style={{ transform: `rotateX(74deg) rotateZ(${autoTick * 20}deg)` }}
             />
 
             <div
-              className="relative w-full max-w-[540px] h-full"
+              className="relative w-44 h-[310px] sm:w-52 sm:h-[360px]"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `rotateX(${tilt.x + wave2 * 5 + (scrollProgress - 0.5) * 10}deg) rotateY(${tilt.y + wave1 * 11 + (scrollProgress - 0.5) * 18}deg)`
+                transform: `rotateX(${rotX}deg) rotateY(${rotY}deg)`
               }}
             >
-              {/* Laptop & iPad */}
+              {/* Layer 1 (Back): Titanium Back Glass & MagSafe Ring */}
               <div
-                className="absolute left-1/2 top-1/2 w-56 sm:w-72 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 shadow-2xl border border-white/50"
+                className="absolute inset-0 rounded-[34px] bg-gradient-to-br from-stone-400 via-stone-600 to-stone-800 border-2 border-stone-300/60 shadow-2xl flex flex-col items-center justify-center"
                 style={{
-                  transform: `translate(-50%, -50%) translateZ(${activeIdx === 1 ? 110 : 30}px) translateY(${wave1 * -8}px) scale(${activeIdx === 1 ? 1.08 : 0.94})`,
-                  zIndex: activeIdx === 1 ? 30 : 10
+                  transform: `translateZ(${-110 * explode}px) translateX(${-28 * explode}px)`
                 }}
               >
-                <img
-                  src="/uploads/products/laptop_studio.jpg"
-                  alt="Laptop & iPad"
-                  className="w-full h-36 sm:h-48 object-contain rounded-xl bg-[#f5f6f8]"
-                />
-                <div className="text-[11px] font-extrabold text-slate-900 text-center mt-1.5">
-                  Pro Laptops &amp; iPads
+                {/* Camera Bump */}
+                <div className="absolute top-4 left-4 w-16 h-16 rounded-2xl bg-stone-900/80 border border-stone-400/40 grid grid-cols-2 gap-1.5 p-2">
+                  <div className="rounded-full bg-slate-950 border-2 border-sky-400/70" />
+                  <div className="rounded-full bg-slate-950 border-2 border-sky-400/70" />
+                  <div className="rounded-full bg-slate-950 border-2 border-sky-400/70" />
+                  <div className="rounded-full bg-amber-200/80 scale-50" />
                 </div>
+                {/* MagSafe Ring */}
+                <div className="w-20 h-20 rounded-full border-4 border-white/40 flex items-center justify-center mt-6">
+                  <div className="w-4 h-4 rounded-full bg-white/50" />
+                </div>
+                <span className="text-[9px] font-bold tracking-widest text-white/70 mt-3 uppercase">Titanium Back</span>
               </div>
 
-              {/* Smartphone converging from left */}
+              {/* Layer 2: A18 Pro Chip & Logic Board */}
               <div
-                className="absolute left-1 sm:left-4 bottom-2 w-36 sm:w-44 bg-white rounded-2xl p-2 shadow-2xl border border-slate-200"
+                className="absolute inset-3 rounded-[26px] bg-gradient-to-br from-slate-900 to-emerald-950 border border-emerald-400/40 shadow-xl flex flex-col items-center justify-center"
                 style={{
-                  transform: `translateZ(${activeIdx === 0 ? 125 : 65}px) translateX(${(1 - converge) * -28}px) translateY(${wave2 * -10}px) scale(${activeIdx === 0 ? 1.1 : 0.94}) rotate(${-8 + converge * 6}deg)`,
-                  zIndex: activeIdx === 0 ? 30 : 20
+                  transform: `translateZ(${-35 * explode}px) translateX(${-10 * explode}px)`
                 }}
               >
-                <img
-                  src="/uploads/products/iphone_studio.jpg"
-                  alt="Flagship Smartphones"
-                  className="w-full h-28 sm:h-36 object-contain rounded-xl bg-[#f5f6f8]"
-                />
-                <div className="text-[10px] font-extrabold text-slate-900 text-center mt-1">
-                  iPhone &amp; 5G Mobiles
+                <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-black text-xs flex flex-col items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.5)]">
+                  <span>A18</span>
+                  <span className="text-[9px]">PRO</span>
                 </div>
+                <span className="text-[9px] font-bold text-emerald-300 mt-2 tracking-wider">LOGIC BOARD</span>
               </div>
 
-              {/* AirPods & Smartwatch converging from right */}
+              {/* Layer 3: High-Density L-Shaped Battery */}
               <div
-                className="absolute right-1 sm:right-4 top-2 w-36 sm:w-44 bg-white rounded-2xl p-2 shadow-2xl border border-slate-200"
+                className="absolute inset-4 rounded-[24px] bg-gradient-to-b from-slate-800 to-slate-950 border border-sky-400/40 shadow-xl flex flex-col items-center justify-center"
                 style={{
-                  transform: `translateZ(${activeIdx === 2 ? 125 : 65}px) translateX(${(1 - converge) * 28}px) translateY(${wave1 * 10}px) scale(${activeIdx === 2 ? 1.1 : 0.94}) rotate(${8 - converge * 6}deg)`,
-                  zIndex: activeIdx === 2 ? 30 : 20
+                  transform: `translateZ(${35 * explode}px) translateX(${12 * explode}px)`
                 }}
               >
-                <img
-                  src={activeIdx === 2 ? '/uploads/products/smartwatch_studio.jpg' : '/uploads/products/earbuds_studio.jpg'}
-                  alt="AirPods & Smartwatches"
-                  className="w-full h-28 sm:h-34 object-contain rounded-xl bg-[#f5f6f8]"
-                />
-                <div className="text-[10px] font-extrabold text-slate-900 text-center mt-1">
-                  AirPods &amp; Watches
+                <BatteryCharging className="w-10 h-10 text-sky-400" />
+                <span className="text-[10px] font-bold text-sky-200 mt-1">Li-Ion Power Cell</span>
+              </div>
+
+              {/* Layer 4 (Front): Super Retina XDR OLED Display */}
+              <div
+                className="absolute inset-0 rounded-[34px] bg-slate-950 p-1.5 border-[3px] border-stone-300/80 shadow-[0_20px_60px_rgba(0,0,0,0.7)] overflow-hidden"
+                style={{
+                  transform: `translateZ(${110 * explode}px) translateX(${30 * explode}px)`
+                }}
+              >
+                <div className="w-full h-full rounded-[28px] bg-gradient-to-br from-indigo-600 via-sky-500 to-amber-400 flex flex-col items-center justify-between p-4 relative overflow-hidden">
+                  {/* Dynamic Island */}
+                  <div className="w-16 h-4 rounded-full bg-black mx-auto" />
+                  <div className="text-center space-y-1 my-auto">
+                    <div className="text-xs font-bold uppercase tracking-widest text-white/80">Mobil Corner</div>
+                    <div className="text-2xl font-black text-white">16 Pro</div>
+                    <div className="inline-block bg-black/35 backdrop-blur-xs px-2.5 py-0.5 rounded-full text-[10px] font-bold text-amber-300">
+                      ₹1,19,900
+                    </div>
+                  </div>
+                  <div className="w-16 h-1 rounded-full bg-white/70 mx-auto" />
                 </div>
               </div>
             </div>
