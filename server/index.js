@@ -3,11 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT_DIR, UPLOADS_DIR } from './db.js';
-import { seedDatabase } from './seed.js';
-import sqlitePublicRoutes from './routes/public.js';
-import sqliteCustomerRoutes from './routes/customer.js';
-import sqliteAdminRoutes from './routes/admin.js';
+import { ROOT_DIR, UPLOADS_DIR, STATIC_UPLOADS_DIR } from './paths.js';
 import { connectMongo } from './mongo/connect.js';
 import { seedMongoIfEmpty } from './mongo/seed.js';
 import mongoPublicRoutes from './mongo/public.js';
@@ -22,6 +18,9 @@ const PORT = Number(process.env.PORT) || 5000;
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use('/uploads', express.static(UPLOADS_DIR));
+if (STATIC_UPLOADS_DIR !== UPLOADS_DIR) {
+  app.use('/uploads', express.static(STATIC_UPLOADS_DIR));
+}
 
 let mongoReadyPromise = null;
 async function ensureMongoReady() {
@@ -34,6 +33,14 @@ async function ensureMongoReady() {
   return mongoReadyPromise;
 }
 
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'Mobil Corner Marketplace API',
+    database: USE_MONGO ? 'mongodb' : (process.env.VERCEL ? 'unconfigured' : 'sqlite')
+  });
+});
+
 if (USE_MONGO) {
   app.use('/api', async (_req, _res, next) => {
     try {
@@ -43,26 +50,27 @@ if (USE_MONGO) {
       next(err);
     }
   });
-} else {
-  seedDatabase();
-}
-
-app.get('/api/health', (_req, res) => {
-  res.json({
-    ok: true,
-    service: 'Mobil Corner Marketplace API',
-    database: USE_MONGO ? 'mongodb' : 'sqlite'
-  });
-});
-
-if (USE_MONGO) {
   app.use('/api/public', mongoPublicRoutes);
   app.use('/api', mongoCustomerRoutes);
   app.use('/api/admin', mongoAdminRoutes);
+} else if (process.env.VERCEL) {
+  app.use('/api', (_req, res) => {
+    res.status(503).json({
+      error: 'MONGODB_URI is not configured in Vercel Environment Variables. Add MONGODB_URI and redeploy.'
+    });
+  });
 } else {
-  app.use('/api/public', sqlitePublicRoutes);
-  app.use('/api', sqliteCustomerRoutes);
-  app.use('/api/admin', sqliteAdminRoutes);
+  const [{ seedDatabase }, { default: sqlitePublic }, { default: sqliteCustomer }, { default: sqliteAdmin }] =
+    await Promise.all([
+      import('./seed.js'),
+      import('./routes/public.js'),
+      import('./routes/customer.js'),
+      import('./routes/admin.js')
+    ]);
+  seedDatabase();
+  app.use('/api/public', sqlitePublic);
+  app.use('/api', sqliteCustomer);
+  app.use('/api/admin', sqliteAdmin);
 }
 
 const distDir = path.join(ROOT_DIR, 'dist');

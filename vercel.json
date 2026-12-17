@@ -20,7 +20,7 @@
     },
     {
       "src": "/uploads/(.*)",
-      "dest": "/uploads/$1"
+      "dest": "/dist/uploads/$1"
     },
     {
       "handle": "filesystem"

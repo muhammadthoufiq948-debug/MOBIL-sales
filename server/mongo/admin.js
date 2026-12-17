@@ -6,7 +6,7 @@ import path from 'node:path';
 import {
   User, Category, Brand, Product, Coupon, Order, Payment, ReturnRequest, Review, Banner, AdminNotification, SiteSetting
 } from './models.js';
-import { UPLOADS_DIR } from '../db.js';
+import { UPLOADS_DIR, ensureDir } from '../paths.js';
 import { requireAdminMongo, sanitizeMongoUser } from './auth.js';
 import { addAdminClient } from '../sse.js';
 import { formatMongoProduct } from './public.js';
@@ -17,7 +17,7 @@ const storage = multer.diskStorage({
   destination: (req, _file, cb) => {
     const folder = String(req.query.folder || 'products').replace(/[^a-zA-Z0-9_-]/g, '');
     const dest = path.join(UPLOADS_DIR, folder);
-    if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
+    ensureDir(dest);
     cb(null, dest);
   },
   filename: (_req, file, cb) => {
