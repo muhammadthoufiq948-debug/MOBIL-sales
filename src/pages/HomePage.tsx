@@ -51,11 +51,12 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-6">
-      {/* 3D Scroll & Tilt Device Showcase (Phones, Laptops, Pads & Audio) */}
+    <>
+      {/* Full-Width Edge-to-Edge 3D Auto + Scroll Device Showcase */}
       <Hero3DShowcase />
 
-      {/* Side-by-Side Promotional Banner Cards (Horizontal scroll on mobile, grid on desktop) */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-6">
+        {/* Side-by-Side Promotional Banner Cards (Horizontal scroll on mobile, grid on desktop) */}
       {banners.length > 0 && (
         <section id="store-deals" className="animate-fade-slide-up scroll-mt-28">
           <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-1">
@@ -253,6 +254,7 @@ export default function HomePage() {
           </section>
         </Reveal>
       )}
-    </div>
+      </div>
+    </>
   );
 }
