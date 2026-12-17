@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Flame, TrendingUp, Award, Sparkles, Clock } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { api } from '../lib/api';
+import { api, formatPrice } from '../lib/api';
 import ProductCard from '../components/ProductCard';
 
 export default function HomePage() {
@@ -15,6 +15,7 @@ export default function HomePage() {
   const [countdown, setCountdown] = useState('08:42:19');
 
   const banners = bootstrap.banners || [];
+  const symbol = bootstrap.settings?.currency_symbol || '₹';
 
   useEffect(() => {
     Promise.all([
@@ -51,103 +52,89 @@ export default function HomePage() {
     return () => clearInterval(interval);
   }, []);
 
-  const activeBanner = banners[bannerIdx];
-
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-5">
-      {/* Top Category Visual Strip */}
-      <section className="bg-white rounded-md shadow-sm p-3 sm:p-4 overflow-x-auto no-scrollbar">
-        <div className="flex items-center justify-between gap-4 min-w-max">
-          {bootstrap.categories.map((cat) => (
-            <Link
-              key={cat.id}
-              to={`/category/${cat.slug}`}
-              className="flex flex-col items-center gap-2 w-24 sm:w-28 group text-center"
-            >
-              <div className="w-16 h-16 rounded-full bg-blue-50 p-1.5 border border-blue-100 group-hover:scale-105 transition overflow-hidden">
-                <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover rounded-full" />
-              </div>
-              <span className="text-xs font-semibold text-slate-700 group-hover:text-[#2874f0] line-clamp-2">
-                {cat.name}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Hero Banner Carousel */}
-      {banners.length > 0 && activeBanner && (
-        <section
-          className="relative rounded-md overflow-hidden shadow-md text-white transition-colors duration-500"
-          style={{ backgroundColor: activeBanner.bg_color || '#1d4ed8' }}
-        >
-          <div className="grid md:grid-cols-12 items-center min-h-[240px] sm:min-h-[300px] px-6 sm:px-12 py-8 gap-6">
-            <div className="md:col-span-7 space-y-3 z-10">
-              {activeBanner.badge_text && (
-                <span className="inline-block bg-amber-400 text-[#172337] text-xs font-extrabold px-3 py-1 rounded-full tracking-wide">
-                  {activeBanner.badge_text}
-                </span>
-              )}
-              <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
-                {activeBanner.title}
-              </h1>
-              <p className="text-sm sm:text-base text-white/90 max-w-xl">
-                {activeBanner.subtitle}
-              </p>
-              <div className="pt-2">
-                <Link
-                  to={activeBanner.link_url || '/products'}
-                  className="inline-block bg-white text-[#172337] font-bold text-sm px-6 py-2.5 rounded-sm hover:bg-amber-300 transition shadow"
-                >
-                  Shop Now →
-                </Link>
-              </div>
-            </div>
-            <div className="md:col-span-5 flex justify-center">
-              {activeBanner.image_url && (
-                <img
-                  src={activeBanner.image_url}
-                  alt={activeBanner.title}
-                  className="max-h-56 w-auto rounded-lg shadow-xl object-contain"
-                />
-              )}
-            </div>
+      {/* Flipkart-Style Side-by-Side Colorful Promotional Banner Cards */}
+      {banners.length > 0 && (
+        <section className="relative">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {banners.slice(0, 3).map((b, idx) => (
+              <Link
+                key={b.id || idx}
+                to={b.link_url || '/products'}
+                className="rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition p-5 text-white flex items-center justify-between gap-4 min-h-[180px]"
+                style={{
+                  background: `linear-gradient(135deg, ${b.bg_color || '#dc2626'} 0%, #0f172a 100%)`
+                }}
+              >
+                <div className="space-y-2 flex-1 min-w-0">
+                  {b.badge_text && (
+                    <span className="inline-block bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                      {b.badge_text}
+                    </span>
+                  )}
+                  <h2 className="text-lg sm:text-xl font-extrabold leading-snug line-clamp-2">
+                    {b.title}
+                  </h2>
+                  <p className="text-xs text-white/85 line-clamp-2">{b.subtitle}</p>
+                  <span className="inline-block text-xs font-bold text-amber-300 pt-1">
+                    Shop Now →
+                  </span>
+                </div>
+                {b.image_url && (
+                  <img
+                    src={b.image_url}
+                    alt={b.title}
+                    className="w-24 h-24 sm:w-28 sm:h-28 object-contain rounded-xl bg-white/95 p-1.5 shadow shrink-0"
+                  />
+                )}
+              </Link>
+            ))}
           </div>
 
           {banners.length > 1 && (
-            <>
-              <button
-                onClick={() => setBannerIdx((i) => (i - 1 + banners.length) % banners.length)}
-                className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-14 bg-white/90 text-slate-800 rounded-sm flex items-center justify-center shadow hover:bg-white"
-                aria-label="Previous Banner"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={() => setBannerIdx((i) => (i + 1) % banners.length)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-14 bg-white/90 text-slate-800 rounded-sm flex items-center justify-center shadow hover:bg-white"
-                aria-label="Next Banner"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                {banners.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setBannerIdx(idx)}
-                    className={`h-1.5 rounded-full transition-all ${idx === bannerIdx ? 'w-6 bg-amber-400' : 'w-2 bg-white/50'}`}
-                    aria-label={`Banner ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            </>
+            <div className="flex justify-center gap-1.5 mt-3">
+              {banners.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setBannerIdx(idx)}
+                  className={`h-1.5 rounded-full transition-all ${idx === bannerIdx ? 'w-6 bg-[#2874f0]' : 'w-2 bg-slate-300'}`}
+                  aria-label={`Banner ${idx + 1}`}
+                />
+              ))}
+            </div>
           )}
+        </section>
+      )}
+
+      {/* Flipkart-Style Spotlight Offer Cards with Bottom Red/Orange Ribbons */}
+      {deals.length > 0 && (
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {deals.slice(0, 6).map((p) => (
+            <Link
+              key={`spot-${p.id}`}
+              to={`/product/${p.slug}`}
+              className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-md transition flex flex-col"
+            >
+              <div className="bg-gradient-to-b from-slate-50 to-slate-100 p-3 aspect-square flex items-center justify-center relative">
+                <img src={p.primary_image} alt={p.title} className="w-full h-full object-contain rounded-lg" />
+                {p.brand_name && (
+                  <span className="absolute bottom-2 bg-white px-2.5 py-0.5 rounded shadow-xs text-[10px] font-extrabold uppercase text-slate-800">
+                    {p.brand_name}
+                  </span>
+                )}
+              </div>
+              <div className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-center py-1.5 px-2 text-xs font-extrabold">
+                {p.discount_percent > 0 ? `Up to ${p.discount_percent}% Off` : `Only ${formatPrice(p.effective_price, symbol)}`}
+              </div>
+            </Link>
+          ))}
         </section>
       )}
 
       {/* Deals of the Day */}
       {deals.length > 0 && (
-        <section className="bg-white rounded-md shadow-sm p-4 sm:p-5">
+        <section className="bg-white rounded-xl shadow-xs p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4">
             <div className="flex items-center gap-3">
               <Flame className="w-6 h-6 text-[#fb641b]" />
@@ -156,7 +143,7 @@ export default function HomePage() {
                 <Clock className="w-3.5 h-3.5" /> Ends in {countdown}
               </span>
             </div>
-            <Link to="/products?deal=true" className="bg-[#2874f0] text-white text-xs font-bold px-4 py-2 rounded-sm hover:bg-blue-700">
+            <Link to="/products?deal=true" className="bg-[#2874f0] text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-blue-700">
               VIEW ALL
             </Link>
           </div>
@@ -170,7 +157,7 @@ export default function HomePage() {
 
       {/* Featured Brands */}
       {bootstrap.brands.length > 0 && (
-        <section className="bg-white rounded-md shadow-sm p-4 sm:p-5">
+        <section className="bg-white rounded-xl shadow-xs p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg sm:text-xl font-bold text-slate-900">Featured Electronics Brands</h2>
             <Link to="/products" className="text-xs font-bold text-[#2874f0] hover:underline">Explore All</Link>
@@ -180,7 +167,7 @@ export default function HomePage() {
               <Link
                 key={b.id}
                 to={`/products?brand=${b.slug}`}
-                className="flex flex-col items-center gap-1.5 p-2.5 rounded border border-slate-100 hover:border-[#2874f0] hover:shadow-sm transition bg-slate-50/50"
+                className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl border border-slate-100 hover:border-[#2874f0] hover:shadow-xs transition bg-slate-50/50"
               >
                 <img src={b.logo_url} alt={b.name} className="w-10 h-10 object-cover rounded" />
                 <span className="text-xs font-semibold text-slate-700 truncate max-w-full">{b.name}</span>
@@ -192,13 +179,13 @@ export default function HomePage() {
 
       {/* Trending Electronics */}
       {trending.length > 0 && (
-        <section className="bg-white rounded-md shadow-sm p-4 sm:p-5">
+        <section className="bg-white rounded-xl shadow-xs p-4 sm:p-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
             <div className="flex items-center gap-2.5">
               <TrendingUp className="w-6 h-6 text-[#2874f0]" />
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900">Trending Gadgets & Electronics</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">Trending Gadgets &amp; Electronics</h2>
             </div>
-            <Link to="/products?trending=true" className="bg-[#2874f0] text-white text-xs font-bold px-4 py-2 rounded-sm hover:bg-blue-700">
+            <Link to="/products?trending=true" className="bg-[#2874f0] text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-blue-700">
               VIEW ALL
             </Link>
           </div>
@@ -212,13 +199,13 @@ export default function HomePage() {
 
       {/* Best Sellers */}
       {bestSellers.length > 0 && (
-        <section className="bg-white rounded-md shadow-sm p-4 sm:p-5">
+        <section className="bg-white rounded-xl shadow-xs p-4 sm:p-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
             <div className="flex items-center gap-2.5">
               <Award className="w-6 h-6 text-amber-500" />
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">Best Sellers</h2>
             </div>
-            <Link to="/products?bestSeller=true" className="bg-[#2874f0] text-white text-xs font-bold px-4 py-2 rounded-sm hover:bg-blue-700">
+            <Link to="/products?bestSeller=true" className="bg-[#2874f0] text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-blue-700">
               VIEW ALL
             </Link>
           </div>
@@ -232,7 +219,7 @@ export default function HomePage() {
 
       {/* Recommended Products */}
       {recommended.length > 0 && (
-        <section className="bg-white rounded-md shadow-sm p-4 sm:p-5">
+        <section className="bg-white rounded-xl shadow-xs p-4 sm:p-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
             <div className="flex items-center gap-2.5">
               <Sparkles className="w-6 h-6 text-emerald-600" />

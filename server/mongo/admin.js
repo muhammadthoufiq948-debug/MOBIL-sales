@@ -13,19 +13,21 @@ import { formatMongoProduct } from './public.js';
 
 const router = Router();
 
-const storage = multer.diskStorage({
-  destination: (req, _file, cb) => {
-    const folder = String(req.query.folder || 'products').replace(/[^a-zA-Z0-9_-]/g, '');
-    const dest = path.join(UPLOADS_DIR, folder);
-    ensureDir(dest);
-    cb(null, dest);
-  },
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.png';
-    const safeBase = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'img';
-    cb(null, `${Date.now()}-${safeBase}${ext}`);
-  }
-});
+const storage = process.env.VERCEL
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (req, _file, cb) => {
+        const folder = String(req.query.folder || 'products').replace(/[^a-zA-Z0-9_-]/g, '');
+        const dest = path.join(UPLOADS_DIR, folder);
+        ensureDir(dest);
+        cb(null, dest);
+      },
+      filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname).toLowerCase() || '.png';
+        const safeBase = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'img';
+        cb(null, `${Date.now()}-${safeBase}${ext}`);
+      }
+    });
 
 const upload = multer({
   storage,
@@ -62,7 +64,12 @@ router.put('/notifications/read-all', requireAdminMongo(), async (_req, res) => 
 
 router.post('/upload', requireAdminMongo(), upload.array('images', 10), (req, res) => {
   const folder = String(req.query.folder || 'products').replace(/[^a-zA-Z0-9_-]/g, '');
-  const urls = (req.files || []).map((f) => `/uploads/${folder}/${f.filename}`);
+  const urls = (req.files || []).map((f) => {
+    if (f.buffer) {
+      return `data:${f.mimetype};base64,${f.buffer.toString('base64')}`;
+    }
+    return `/uploads/${folder}/${f.filename}`;
+  });
   res.json({ urls });
 });
 

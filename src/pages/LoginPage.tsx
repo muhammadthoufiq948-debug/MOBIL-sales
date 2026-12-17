@@ -92,7 +92,7 @@ export default function LoginPage() {
           <div className="bg-slate-50 border border-slate-200 rounded p-3 text-xs text-slate-600 space-y-1">
             <div className="font-bold text-slate-700">Quick Credentials:</div>
             <div>Customer: <code>rahul@example.com</code> / <code>Customer@123</code></div>
-            <div>Admin: <code>admin@voltcart.in</code> / <code>Admin@123</code></div>
+            <div>Admin: <code>muhammadthoufiq948@gmail.com</code> / <code>Admin@123</code></div>
           </div>
         </form>
         </div>

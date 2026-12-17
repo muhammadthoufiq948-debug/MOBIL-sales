@@ -11,9 +11,9 @@ export async function seedMongoIfEmpty() {
   const custPass = bcrypt.hashSync('Customer@123', 10);
 
   await User.create({
-    name: 'Super Admin',
-    email: 'admin@voltcart.in',
-    phone: '9876543210',
+    name: 'Muhammad Thoufiq',
+    email: 'muhammadthoufiq948@gmail.com',
+    phone: '9481448131',
     password_hash: adminPass,
     role: 'super_admin',
     permissions: ['all']
