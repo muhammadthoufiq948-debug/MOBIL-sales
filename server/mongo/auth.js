@@ -1,5 +1,5 @@
 import { User } from './models.js';
-import { verifyToken, getTokenFromRequest, ADMIN_ROLES } from '../auth.js';
+import { verifyToken, getTokenFromRequest, ADMIN_ROLES } from '../jwt.js';
 
 export function sanitizeMongoUser(u) {
   if (!u) return null;

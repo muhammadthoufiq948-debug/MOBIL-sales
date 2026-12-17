@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import {
   User, Address, Product, CartItem, WishlistItem, Coupon, Order, Payment, ReturnRequest, Review, AdminNotification, SiteSetting, OtpCode
 } from './models.js';
-import { signToken, createPaymentSignature, verifyPaymentSignature } from '../auth.js';
+import { signToken, createPaymentSignature, verifyPaymentSignature } from '../jwt.js';
 import { requireAuthMongo, sanitizeMongoUser } from './auth.js';
 import { formatMongoProduct } from './public.js';
 import { broadcastAdminNotification } from '../sse.js';
