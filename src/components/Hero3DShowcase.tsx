@@ -46,26 +46,28 @@ export default function Hero3DShowcase() {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: ny * -10, y: nx * 14 });
+    setTilt({ x: ny * -8, y: nx * 12 });
   };
 
-  // Smooth continuous 3D turn showing Burgundy Titanium back & XDR front
-  const rotY = 180 + Math.sin(autoTick * 0.55) * 165 + tilt.y + scrollProgress * 180;
-  const rotX = 6 + Math.cos(autoTick * 0.5) * 5 + tilt.x - scrollProgress * 8;
-  const floatY = Math.sin(autoTick * 1.3) * 8;
+  // Smooth continuous 3D float + subtle oscillation + scroll zoom
+  const showFront = Math.sin(autoTick * 0.55 + scrollProgress * Math.PI) > 0;
+  const rotY = Math.sin(autoTick * 0.7) * 14 + tilt.y + (scrollProgress - 0.5) * 18;
+  const rotX = Math.cos(autoTick * 0.6) * 5 + tilt.x;
+  const floatY = Math.sin(autoTick * 1.4) * 10;
+  const scale = 1 + scrollProgress * 0.08;
 
   return (
-    <div ref={trackRef} className="relative w-full min-h-[140vh] md:min-h-[155vh]">
+    <div ref={trackRef} className="relative w-full min-h-[135vh] md:min-h-[150vh]">
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#040b1f] via-[#0e2a6d] to-[#050d26] text-white py-8 sm:py-12 px-4 sm:px-8 border-y border-blue-400/20 shadow-2xl"
+        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#040c24] via-[#071842] to-[#050e29] text-white py-8 sm:py-10 px-4 sm:px-8 border-y border-blue-400/20 shadow-2xl"
       >
-        {/* Blue Gradient Studio Rim Glows */}
-        <div className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/25 rounded-full blur-3xl pointer-events-none" />
+        {/* Blue Gradient Ambient Rim Glows */}
+        <div className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-28 right-1/4 w-96 h-96 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[440px] sm:min-h-[500px]">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[430px] sm:min-h-[490px]">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -119,83 +121,32 @@ export default function Hero3DShowcase() {
             </div>
           </div>
 
-          {/* Right Full-Size 3D Rotating iPhone 18 Pro Max (Burgundy) */}
+          {/* Right Photorealistic 3D Floating & Turning iPhone 18 Pro Max */}
           <div
-            className="lg:col-span-6 h-[370px] sm:h-[450px] flex items-center justify-center relative"
-            style={{ perspective: '1400px' }}
+            className="lg:col-span-6 h-[360px] sm:h-[450px] flex items-center justify-center relative"
+            style={{ perspective: '1300px' }}
           >
-            {/* Studio Pedestal Glow */}
             <div
-              className="absolute bottom-6 w-64 h-16 rounded-full bg-sky-400/30 blur-2xl pointer-events-none"
-              style={{ transform: `scale(${1 - Math.abs(floatY) * 0.01})` }}
-            />
-
-            <div
-              className="relative w-52 h-[355px] sm:w-60 sm:h-[410px]"
+              className="relative w-72 h-72 sm:w-[400px] sm:h-[400px] flex items-center justify-center"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
+                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`
               }}
             >
-              {/* FRONT FACE: Super Retina XDR Display */}
-              <div
-                className="absolute inset-0 rounded-[40px] bg-[#1a050b] p-1.5 border-[4px] border-[#7b2840] shadow-2xl overflow-hidden"
-                style={{ backfaceVisibility: 'hidden', transform: 'translateZ(6px)' }}
-              >
-                <div className="w-full h-full rounded-[33px] bg-gradient-to-b from-[#4c0519] via-[#881337] to-[#1f0610] flex flex-col items-center justify-between p-5 relative overflow-hidden">
-                  {/* Dynamic Island */}
-                  <div className="w-20 h-5 rounded-full bg-black mx-auto shadow-inner" />
-                  <div className="text-center space-y-1.5 my-auto">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-rose-200/90">
-                      Mobil Corner
-                    </div>
-                    <div className="text-2xl sm:text-3xl font-black text-white leading-tight">
-                      18 Pro Max
-                    </div>
-                    <div className="inline-block bg-black/40 border border-rose-300/30 px-3 py-0.5 rounded-full text-[10px] font-bold text-rose-200">
-                      Deep Burgundy
-                    </div>
-                  </div>
-                  <div className="w-20 h-1 rounded-full bg-white/60 mx-auto" />
-                </div>
-              </div>
-
-              {/* BACK FACE: Full-Size Deep Burgundy Titanium + Pro Triple Camera */}
-              <div
-                className="absolute inset-0 rounded-[40px] bg-gradient-to-br from-[#6e1732] via-[#4a0d1f] to-[#26040e] border-[4px] border-[#8b2b47] shadow-2xl flex flex-col items-center justify-center overflow-hidden"
-                style={{
-                  backfaceVisibility: 'hidden',
-                  transform: 'rotateY(180deg) translateZ(6px)'
-                }}
-              >
-                {/* Metallic Sheen */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent pointer-events-none" />
-
-                {/* Pro Camera Plateau */}
-                <div className="absolute top-5 left-5 w-24 h-24 rounded-3xl bg-[#3d0a19]/95 border border-rose-300/35 shadow-xl grid grid-cols-2 gap-2 p-3">
-                  <div className="rounded-full bg-slate-950 border-[2.5px] border-rose-300/60 shadow-inner flex items-center justify-center">
-                    <div className="w-3 h-3 rounded-full bg-sky-400/60" />
-                  </div>
-                  <div className="rounded-full bg-slate-950 border-[2.5px] border-rose-300/60 shadow-inner flex items-center justify-center">
-                    <div className="w-3 h-3 rounded-full bg-sky-400/60" />
-                  </div>
-                  <div className="rounded-full bg-slate-950 border-[2.5px] border-rose-300/60 shadow-inner flex items-center justify-center">
-                    <div className="w-3 h-3 rounded-full bg-sky-400/60" />
-                  </div>
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-amber-100/90" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-slate-900 border border-white/25" />
-                  </div>
-                </div>
-
-                {/* Center Emblem */}
-                <div className="w-14 h-14 rounded-full bg-rose-200/15 border border-rose-200/30 flex items-center justify-center mt-10">
-                  <Sparkles className="w-6 h-6 text-rose-200" />
-                </div>
-                <span className="text-[10px] font-bold tracking-[0.25em] text-rose-200/75 mt-3 uppercase">
-                  Burgundy Titanium
-                </span>
-              </div>
+              <img
+                src="/uploads/products/burgundy_back.jpg"
+                alt="iPhone 18 Pro Max Deep Burgundy Titanium Back"
+                className={`absolute inset-0 w-full h-full object-contain rounded-3xl transition-opacity duration-700 ${
+                  showFront ? 'opacity-0' : 'opacity-100'
+                }`}
+              />
+              <img
+                src="/uploads/products/burgundy_front.jpg"
+                alt="iPhone 18 Pro Max Deep Burgundy Titanium Front"
+                className={`absolute inset-0 w-full h-full object-contain rounded-3xl transition-opacity duration-700 ${
+                  showFront ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
             </div>
           </div>
         </div>
