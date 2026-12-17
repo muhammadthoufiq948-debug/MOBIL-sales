@@ -46,30 +46,26 @@ export default function Hero3DShowcase() {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: ny * -10, y: nx * 14 });
+    setTilt({ x: ny * -8, y: nx * 12 });
   };
 
-  // Continuous cinematic 3D Disassembly <-> Reassembly cycle (0 = assembled, 1 = disassembled)
-  const autoPhase = Math.sin(autoTick * 0.85) * 0.5 + 0.5;
+  // Clear, visible disassembly <-> assembly cycle
+  const autoPhase = Math.sin(autoTick * 1.1) * 0.5 + 0.5;
   const explode = scrollProgress > 0.04 ? Math.max(0, Math.sin(scrollProgress * Math.PI)) : autoPhase;
   const isAssembled = explode < 0.25;
 
-  const rotY = -26 + Math.sin(autoTick * 0.55) * 16 + tilt.y + scrollProgress * 24;
-  const rotX = 12 + Math.cos(autoTick * 0.5) * 5 + tilt.x - scrollProgress * 8;
-  const floatY = Math.sin(autoTick * 1.3) * 8;
+  const rotY = -22 + Math.sin(autoTick * 0.7) * 14 + tilt.y + scrollProgress * 20;
+  const rotX = 8 + Math.cos(autoTick * 0.6) * 4 + tilt.x;
+  const floatY = Math.sin(autoTick * 1.5) * 8;
 
   return (
-    <div ref={trackRef} className="relative w-full min-h-[140vh] md:min-h-[155vh]">
+    <div ref={trackRef} className="relative w-full min-h-[135vh] md:min-h-[150vh]">
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#040c24] via-[#071842] to-[#050e29] text-white py-8 sm:py-10 px-4 sm:px-8 border-y border-blue-400/20 shadow-2xl"
+        className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#071842] via-[#0a235c] to-[#071842] text-white py-8 sm:py-10 px-4 sm:px-8 border-y border-blue-400/20"
       >
-        {/* Blue Gradient Studio Rim Glows */}
-        <div className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/25 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-28 right-1/4 w-96 h-96 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[440px] sm:min-h-[500px]">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[430px] sm:min-h-[490px]">
           {/* Left Copy */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -114,7 +110,7 @@ export default function Hero3DShowcase() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 to="/category/mobiles-tablets"
-                className="bg-[#2874f0] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 shadow-lg transition"
+                className="bg-[#2874f0] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 transition"
               >
                 Shop Flagship Mobiles <ArrowRight className="w-4 h-4" />
               </Link>
@@ -127,45 +123,37 @@ export default function Hero3DShowcase() {
             </div>
           </div>
 
-          {/* Right 3D Photorealistic iPhone Disassembly & Reassembly Stage */}
+          {/* Right 3D Disassembly Stage (Zero outer shadow, seamless blend) */}
           <div
             className="lg:col-span-7 h-[370px] sm:h-[460px] flex items-center justify-center relative"
             style={{ perspective: '1400px' }}
           >
-            {/* 3D Orbital Pedestal Ring */}
             <div
-              className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-sky-400/25 shadow-[0_0_80px_rgba(56,189,248,0.2)] pointer-events-none"
-              style={{ transform: `rotateX(75deg) rotateZ(${autoTick * 24}deg)` }}
-            />
-
-            <div
-              className="relative w-64 h-64 sm:w-[370px] sm:h-[370px]"
+              className="relative w-64 h-64 sm:w-[360px] sm:h-[360px]"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY - 12 * explode}deg)`
+                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
               }}
             >
-              {/* Layer 1 (Back): Photorealistic Deep Burgundy Titanium Back */}
+              {/* Layer 1 (Back): Deep Burgundy Titanium Back */}
               <img
                 src="/uploads/products/burgundy_back.jpg"
                 alt="Burgundy Titanium Back Chassis"
                 style={{
-                  transform: `translateZ(${-130 * explode}px) translateX(${-115 * explode}px) translateY(${-18 * explode}px)`,
-                  WebkitMaskImage: 'radial-gradient(circle, black 50%, transparent 86%)',
-                  maskImage: 'radial-gradient(circle, black 50%, transparent 86%)'
+                  transform: `translateZ(${-140 * explode}px) translateX(${-150 * explode}px)`
                 }}
-                className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                className="absolute inset-0 w-full h-full object-contain pointer-events-none mix-blend-lighten"
               />
 
-              {/* Layer 2: Pro Silicon & MagSafe Copper Coil */}
+              {/* Layer 2: Pro Silicon & MagSafe Coil */}
               <div
-                className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[28px] bg-slate-950/95 border border-amber-400/60 shadow-[0_0_40px_rgba(251,191,36,0.3)] flex flex-col items-center justify-center gap-4"
+                className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[28px] bg-slate-950/90 border border-amber-400/70 flex flex-col items-center justify-center gap-4"
                 style={{
-                  transform: `translate(-50%, -50%) translateZ(${-40 * explode}px) translateX(${-38 * explode}px) translateY(${-6 * explode}px)`,
-                  opacity: explode > 0.08 ? Math.min(1, explode * 1.4) : 0
+                  transform: `translate(-50%, -50%) translateZ(${-45 * explode}px) translateX(${-50 * explode}px)`,
+                  opacity: explode > 0.08 ? Math.min(1, explode * 1.5) : 0
                 }}
               >
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-black text-[11px] flex flex-col items-center justify-center shadow-lg">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-black text-[11px] flex flex-col items-center justify-center">
                   <span>PRO</span>
                   <span className="text-[8px]">SILICON</span>
                 </div>
@@ -174,28 +162,26 @@ export default function Hero3DShowcase() {
                 </div>
               </div>
 
-              {/* Layer 3: High-Density Battery */}
+              {/* Layer 3: MagSafe Power Cell */}
               <div
-                className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[26px] bg-gradient-to-b from-slate-800/95 to-slate-950/95 border border-sky-400/60 shadow-xl flex flex-col items-center justify-center"
+                className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[26px] bg-slate-900/90 border border-sky-400/70 flex flex-col items-center justify-center"
                 style={{
-                  transform: `translate(-50%, -50%) translateZ(${45 * explode}px) translateX(${38 * explode}px) translateY(${6 * explode}px)`,
-                  opacity: explode > 0.08 ? Math.min(1, explode * 1.4) : 0
+                  transform: `translate(-50%, -50%) translateZ(${45 * explode}px) translateX(${50 * explode}px)`,
+                  opacity: explode > 0.08 ? Math.min(1, explode * 1.5) : 0
                 }}
               >
                 <BatteryCharging className="w-10 h-10 text-sky-400" />
                 <span className="text-[10px] font-bold text-sky-200 mt-1">MagSafe Power Cell</span>
               </div>
 
-              {/* Layer 4 (Front): Photorealistic Burgundy iPhone OLED Display */}
+              {/* Layer 4 (Front): Burgundy iPhone OLED Display */}
               <img
                 src="/uploads/products/burgundy_front.jpg"
                 alt="iPhone 18 Pro Max Burgundy OLED Display"
                 style={{
-                  transform: `translateZ(${135 * explode}px) translateX(${115 * explode}px) translateY(${18 * explode}px)`,
-                  WebkitMaskImage: 'radial-gradient(circle, black 50%, transparent 86%)',
-                  maskImage: 'radial-gradient(circle, black 50%, transparent 86%)'
+                  transform: `translateZ(${140 * explode}px) translateX(${150 * explode}px)`
                 }}
-                className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                className="absolute inset-0 w-full h-full object-contain pointer-events-none mix-blend-lighten"
               />
             </div>
           </div>
