@@ -46,15 +46,14 @@ export default function Hero3DShowcase() {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: ny * -8, y: nx * 12 });
+    setTilt({ x: ny * -10, y: nx * 16 });
   };
 
-  // Smooth continuous 3D float + subtle oscillation + scroll zoom
-  const showFront = Math.sin(autoTick * 0.55 + scrollProgress * Math.PI) > 0;
-  const rotY = Math.sin(autoTick * 0.7) * 14 + tilt.y + (scrollProgress - 0.5) * 18;
-  const rotX = Math.cos(autoTick * 0.6) * 5 + tilt.x;
-  const floatY = Math.sin(autoTick * 1.4) * 10;
-  const scale = 1 + scrollProgress * 0.08;
+  // Continuous cinematic 360-degree 3D rotation + scroll scrub + float
+  const rotY = (autoTick * 38 + scrollProgress * 220 + tilt.y) % 360;
+  const rotX = Math.sin(autoTick * 0.9) * 8 + tilt.x;
+  const floatY = Math.sin(autoTick * 1.6) * 12;
+  const scale = 1 + Math.sin(autoTick * 0.8) * 0.04 + scrollProgress * 0.1;
 
   return (
     <div ref={trackRef} className="relative w-full min-h-[135vh] md:min-h-[150vh]">
@@ -63,9 +62,15 @@ export default function Hero3DShowcase() {
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
         className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#040c24] via-[#071842] to-[#050e29] text-white py-8 sm:py-10 px-4 sm:px-8 border-y border-blue-400/20 shadow-2xl"
       >
-        {/* Blue Gradient Ambient Rim Glows */}
-        <div className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-28 right-1/4 w-96 h-96 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
+        {/* Dynamic Blue & Rose Studio Glows */}
+        <div
+          className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/25 rounded-full blur-3xl pointer-events-none"
+          style={{ transform: `translate(${Math.sin(autoTick) * 30}px, ${Math.cos(autoTick) * 20}px)` }}
+        />
+        <div
+          className="absolute -bottom-28 right-1/4 w-96 h-96 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"
+          style={{ transform: `translate(${-Math.sin(autoTick) * 30}px, ${-Math.cos(autoTick) * 20}px)` }}
+        />
 
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[430px] sm:min-h-[490px]">
           {/* Left Copy */}
@@ -121,31 +126,50 @@ export default function Hero3DShowcase() {
             </div>
           </div>
 
-          {/* Right Photorealistic 3D Floating & Turning iPhone 18 Pro Max */}
+          {/* Right Continuous 360° 3D Rotating iPhone 18 Pro Max */}
           <div
             className="lg:col-span-6 h-[360px] sm:h-[450px] flex items-center justify-center relative"
-            style={{ perspective: '1300px' }}
+            style={{ perspective: '1200px' }}
           >
+            {/* Glowing 3D Orbital Rings */}
             <div
-              className="relative w-72 h-72 sm:w-[400px] sm:h-[400px] flex items-center justify-center"
+              className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-sky-400/25 shadow-[0_0_80px_rgba(56,189,248,0.2)] pointer-events-none"
+              style={{ transform: `rotateX(75deg) rotateZ(${autoTick * 28}deg)` }}
+            />
+            <div
+              className="absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full border border-rose-400/20 pointer-events-none"
+              style={{ transform: `rotateX(75deg) rotateZ(${-autoTick * 35}deg)` }}
+            />
+
+            <div
+              className="relative w-72 h-72 sm:w-[410px] sm:h-[410px]"
               style={{
                 transformStyle: 'preserve-3d',
                 transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`
               }}
             >
-              <img
-                src="/uploads/products/burgundy_back.jpg"
-                alt="iPhone 18 Pro Max Deep Burgundy Titanium Back"
-                className={`absolute inset-0 w-full h-full object-contain rounded-3xl transition-opacity duration-700 ${
-                  showFront ? 'opacity-0' : 'opacity-100'
-                }`}
-              />
+              {/* Front Render */}
               <img
                 src="/uploads/products/burgundy_front.jpg"
                 alt="iPhone 18 Pro Max Deep Burgundy Titanium Front"
-                className={`absolute inset-0 w-full h-full object-contain rounded-3xl transition-opacity duration-700 ${
-                  showFront ? 'opacity-100' : 'opacity-0'
-                }`}
+                style={{
+                  backfaceVisibility: 'hidden',
+                  WebkitMaskImage: 'radial-gradient(circle, black 55%, transparent 92%)',
+                  maskImage: 'radial-gradient(circle, black 55%, transparent 92%)'
+                }}
+                className="absolute inset-0 w-full h-full object-contain"
+              />
+              {/* Back Render (180deg flipped in 3D) */}
+              <img
+                src="/uploads/products/burgundy_back.jpg"
+                alt="iPhone 18 Pro Max Deep Burgundy Titanium Back"
+                style={{
+                  backfaceVisibility: 'hidden',
+                  transform: 'rotateY(180deg)',
+                  WebkitMaskImage: 'radial-gradient(circle, black 55%, transparent 92%)',
+                  maskImage: 'radial-gradient(circle, black 55%, transparent 92%)'
+                }}
+                className="absolute inset-0 w-full h-full object-contain"
               />
             </div>
           </div>
