@@ -142,7 +142,7 @@ export default function Hero3DShowcase() {
               className="relative w-64 h-64 sm:w-[370px] sm:h-[370px]"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
+                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY - 12 * explode}deg)`
               }}
             >
               {/* Layer 1 (Back): Photorealistic Deep Burgundy Titanium Back */}
@@ -150,36 +150,36 @@ export default function Hero3DShowcase() {
                 src="/uploads/products/burgundy_back.jpg"
                 alt="Burgundy Titanium Back Chassis"
                 style={{
-                  transform: `translateZ(${-115 * explode}px) translateX(${-45 * explode}px)`,
-                  WebkitMaskImage: 'radial-gradient(circle, black 52%, transparent 88%)',
-                  maskImage: 'radial-gradient(circle, black 52%, transparent 88%)'
+                  transform: `translateZ(${-130 * explode}px) translateX(${-115 * explode}px) translateY(${-18 * explode}px)`,
+                  WebkitMaskImage: 'radial-gradient(circle, black 50%, transparent 86%)',
+                  maskImage: 'radial-gradient(circle, black 50%, transparent 86%)'
                 }}
                 className="absolute inset-0 w-full h-full object-contain pointer-events-none"
               />
 
               {/* Layer 2: Pro Silicon & MagSafe Copper Coil */}
               <div
-                className="absolute left-1/2 top-1/2 w-32 h-56 sm:w-40 sm:h-68 rounded-[28px] bg-slate-950/90 border border-amber-400/50 shadow-[0_0_40px_rgba(251,191,36,0.25)] flex flex-col items-center justify-center gap-4"
+                className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[28px] bg-slate-950/95 border border-amber-400/60 shadow-[0_0_40px_rgba(251,191,36,0.3)] flex flex-col items-center justify-center gap-4"
                 style={{
-                  transform: `translate(-50%, -50%) translateZ(${-30 * explode}px) translateX(${-12 * explode}px)`,
-                  opacity: 0.25 + explode * 0.75
+                  transform: `translate(-50%, -50%) translateZ(${-40 * explode}px) translateX(${-38 * explode}px) translateY(${-6 * explode}px)`,
+                  opacity: explode > 0.08 ? Math.min(1, explode * 1.4) : 0
                 }}
               >
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-black text-[11px] flex flex-col items-center justify-center shadow-lg">
                   <span>PRO</span>
                   <span className="text-[8px]">SILICON</span>
                 </div>
-                <div className="w-20 h-20 rounded-full border-4 border-amber-400/70 flex items-center justify-center">
-                  <div className="w-12 h-12 rounded-full border-2 border-amber-300/60" />
+                <div className="w-20 h-20 rounded-full border-4 border-amber-400/80 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full border-2 border-amber-300/70" />
                 </div>
               </div>
 
               {/* Layer 3: High-Density Battery */}
               <div
-                className="absolute left-1/2 top-1/2 w-32 h-56 sm:w-40 sm:h-68 rounded-[26px] bg-gradient-to-b from-slate-800/95 to-slate-950/95 border border-sky-400/50 shadow-xl flex flex-col items-center justify-center"
+                className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[26px] bg-gradient-to-b from-slate-800/95 to-slate-950/95 border border-sky-400/60 shadow-xl flex flex-col items-center justify-center"
                 style={{
-                  transform: `translate(-50%, -50%) translateZ(${40 * explode}px) translateX(${18 * explode}px)`,
-                  opacity: 0.25 + explode * 0.75
+                  transform: `translate(-50%, -50%) translateZ(${45 * explode}px) translateX(${38 * explode}px) translateY(${6 * explode}px)`,
+                  opacity: explode > 0.08 ? Math.min(1, explode * 1.4) : 0
                 }}
               >
                 <BatteryCharging className="w-10 h-10 text-sky-400" />
@@ -191,9 +191,9 @@ export default function Hero3DShowcase() {
                 src="/uploads/products/burgundy_front.jpg"
                 alt="iPhone 18 Pro Max Burgundy OLED Display"
                 style={{
-                  transform: `translateZ(${120 * explode}px) translateX(${48 * explode}px)`,
-                  WebkitMaskImage: 'radial-gradient(circle, black 52%, transparent 88%)',
-                  maskImage: 'radial-gradient(circle, black 52%, transparent 88%)'
+                  transform: `translateZ(${135 * explode}px) translateX(${115 * explode}px) translateY(${18 * explode}px)`,
+                  WebkitMaskImage: 'radial-gradient(circle, black 50%, transparent 86%)',
+                  maskImage: 'radial-gradient(circle, black 50%, transparent 86%)'
                 }}
                 className="absolute inset-0 w-full h-full object-contain pointer-events-none"
               />
