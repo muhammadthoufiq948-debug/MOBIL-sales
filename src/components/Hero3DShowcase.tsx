@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowRight, ChevronDown, Camera, ShieldCheck, Cpu } from 'lucide-react';
+import { Sparkles, ArrowRight, ChevronDown, Camera, ShieldCheck, Cpu, BatteryCharging } from 'lucide-react';
 
 export default function Hero3DShowcase() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -46,38 +46,36 @@ export default function Hero3DShowcase() {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: ny * -10, y: nx * 16 });
+    setTilt({ x: ny * -10, y: nx * 14 });
   };
 
-  // Continuous cinematic 360-degree 3D rotation + scroll scrub + float
-  const rotY = (autoTick * 38 + scrollProgress * 220 + tilt.y) % 360;
-  const rotX = Math.sin(autoTick * 0.9) * 8 + tilt.x;
-  const floatY = Math.sin(autoTick * 1.6) * 12;
-  const scale = 1 + Math.sin(autoTick * 0.8) * 0.04 + scrollProgress * 0.1;
+  // Continuous cinematic 3D Disassembly <-> Reassembly cycle (0 = assembled, 1 = disassembled)
+  const autoPhase = Math.sin(autoTick * 0.85) * 0.5 + 0.5;
+  const explode = scrollProgress > 0.04 ? Math.max(0, Math.sin(scrollProgress * Math.PI)) : autoPhase;
+  const isAssembled = explode < 0.25;
+
+  const rotY = -26 + Math.sin(autoTick * 0.55) * 16 + tilt.y + scrollProgress * 24;
+  const rotX = 12 + Math.cos(autoTick * 0.5) * 5 + tilt.x - scrollProgress * 8;
+  const floatY = Math.sin(autoTick * 1.3) * 8;
 
   return (
-    <div ref={trackRef} className="relative w-full min-h-[135vh] md:min-h-[150vh]">
+    <div ref={trackRef} className="relative w-full min-h-[140vh] md:min-h-[155vh]">
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
         className="sticky top-24 sm:top-28 w-full overflow-hidden bg-gradient-to-br from-[#040c24] via-[#071842] to-[#050e29] text-white py-8 sm:py-10 px-4 sm:px-8 border-y border-blue-400/20 shadow-2xl"
       >
-        {/* Dynamic Blue & Rose Studio Glows */}
-        <div
-          className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/25 rounded-full blur-3xl pointer-events-none"
-          style={{ transform: `translate(${Math.sin(autoTick) * 30}px, ${Math.cos(autoTick) * 20}px)` }}
-        />
-        <div
-          className="absolute -bottom-28 right-1/4 w-96 h-96 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"
-          style={{ transform: `translate(${-Math.sin(autoTick) * 30}px, ${-Math.cos(autoTick) * 20}px)` }}
-        />
+        {/* Blue Gradient Studio Rim Glows */}
+        <div className="absolute -top-28 left-1/4 w-96 h-96 bg-blue-500/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-28 right-1/4 w-96 h-96 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[430px] sm:min-h-[490px]">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[440px] sm:min-h-[500px]">
           {/* Left Copy */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 bg-blue-500/20 border border-sky-400/30 px-3 py-1 rounded-full text-[11px] font-bold text-sky-200 tracking-wide">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" /> NEW EDITION • DEEP BURGUNDY TITANIUM
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                {isAssembled ? 'IPHONE 18 PRO MAX • BURGUNDY' : '3D DISASSEMBLY • HARDWARE LAYERS'}
               </span>
               <a
                 href="#store-deals"
@@ -95,18 +93,21 @@ export default function Hero3DShowcase() {
             </h1>
 
             <p className="text-sm sm:text-base text-blue-100/85 max-w-lg leading-relaxed">
-              Crafted in aerospace-grade Deep Burgundy Titanium with a next-gen Pro Camera plateau, ultra-thin bezels, and Mobil Corner Assured delivery.
+              Precision-engineered Deep Burgundy Titanium chassis, Pro Silicon, MagSafe coil, and Super Retina XDR display — watch every layer disassemble and lock back together.
             </p>
 
-            <div className="flex flex-wrap gap-2.5 text-xs pt-1">
-              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3 py-1.5">
-                <Camera className="w-3.5 h-3.5 text-rose-300" /> 48MP Pro Fusion
+            <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+              <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-2">
+                <Camera className="w-4 h-4 text-rose-300 shrink-0" /> 48MP Pro Camera
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3 py-1.5">
-                <Cpu className="w-3.5 h-3.5 text-amber-300" /> Pro Silicon
+              <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-2">
+                <Cpu className="w-4 h-4 text-amber-300 shrink-0" /> Pro Neural Chip
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3 py-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" /> 1 Yr Official Warranty
+              <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-2">
+                <BatteryCharging className="w-4 h-4 text-sky-300 shrink-0" /> MagSafe Power Cell
+              </span>
+              <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" /> 1 Yr Official Warranty
               </span>
             </div>
 
@@ -126,50 +127,75 @@ export default function Hero3DShowcase() {
             </div>
           </div>
 
-          {/* Right Continuous 360° 3D Rotating iPhone 18 Pro Max */}
+          {/* Right 3D Photorealistic iPhone Disassembly & Reassembly Stage */}
           <div
-            className="lg:col-span-6 h-[360px] sm:h-[450px] flex items-center justify-center relative"
-            style={{ perspective: '1200px' }}
+            className="lg:col-span-7 h-[370px] sm:h-[460px] flex items-center justify-center relative"
+            style={{ perspective: '1400px' }}
           >
-            {/* Glowing 3D Orbital Rings */}
+            {/* 3D Orbital Pedestal Ring */}
             <div
               className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-sky-400/25 shadow-[0_0_80px_rgba(56,189,248,0.2)] pointer-events-none"
-              style={{ transform: `rotateX(75deg) rotateZ(${autoTick * 28}deg)` }}
-            />
-            <div
-              className="absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full border border-rose-400/20 pointer-events-none"
-              style={{ transform: `rotateX(75deg) rotateZ(${-autoTick * 35}deg)` }}
+              style={{ transform: `rotateX(75deg) rotateZ(${autoTick * 24}deg)` }}
             />
 
             <div
-              className="relative w-72 h-72 sm:w-[410px] sm:h-[410px]"
+              className="relative w-64 h-64 sm:w-[370px] sm:h-[370px]"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`
+                transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
               }}
             >
-              {/* Front Render */}
-              <img
-                src="/uploads/products/burgundy_front.jpg"
-                alt="iPhone 18 Pro Max Deep Burgundy Titanium Front"
-                style={{
-                  backfaceVisibility: 'hidden',
-                  WebkitMaskImage: 'radial-gradient(circle, black 55%, transparent 92%)',
-                  maskImage: 'radial-gradient(circle, black 55%, transparent 92%)'
-                }}
-                className="absolute inset-0 w-full h-full object-contain"
-              />
-              {/* Back Render (180deg flipped in 3D) */}
+              {/* Layer 1 (Back): Photorealistic Deep Burgundy Titanium Back */}
               <img
                 src="/uploads/products/burgundy_back.jpg"
-                alt="iPhone 18 Pro Max Deep Burgundy Titanium Back"
+                alt="Burgundy Titanium Back Chassis"
                 style={{
-                  backfaceVisibility: 'hidden',
-                  transform: 'rotateY(180deg)',
-                  WebkitMaskImage: 'radial-gradient(circle, black 55%, transparent 92%)',
-                  maskImage: 'radial-gradient(circle, black 55%, transparent 92%)'
+                  transform: `translateZ(${-115 * explode}px) translateX(${-45 * explode}px)`,
+                  WebkitMaskImage: 'radial-gradient(circle, black 52%, transparent 88%)',
+                  maskImage: 'radial-gradient(circle, black 52%, transparent 88%)'
                 }}
-                className="absolute inset-0 w-full h-full object-contain"
+                className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+              />
+
+              {/* Layer 2: Pro Silicon & MagSafe Copper Coil */}
+              <div
+                className="absolute left-1/2 top-1/2 w-32 h-56 sm:w-40 sm:h-68 rounded-[28px] bg-slate-950/90 border border-amber-400/50 shadow-[0_0_40px_rgba(251,191,36,0.25)] flex flex-col items-center justify-center gap-4"
+                style={{
+                  transform: `translate(-50%, -50%) translateZ(${-30 * explode}px) translateX(${-12 * explode}px)`,
+                  opacity: 0.25 + explode * 0.75
+                }}
+              >
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-black text-[11px] flex flex-col items-center justify-center shadow-lg">
+                  <span>PRO</span>
+                  <span className="text-[8px]">SILICON</span>
+                </div>
+                <div className="w-20 h-20 rounded-full border-4 border-amber-400/70 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full border-2 border-amber-300/60" />
+                </div>
+              </div>
+
+              {/* Layer 3: High-Density Battery */}
+              <div
+                className="absolute left-1/2 top-1/2 w-32 h-56 sm:w-40 sm:h-68 rounded-[26px] bg-gradient-to-b from-slate-800/95 to-slate-950/95 border border-sky-400/50 shadow-xl flex flex-col items-center justify-center"
+                style={{
+                  transform: `translate(-50%, -50%) translateZ(${40 * explode}px) translateX(${18 * explode}px)`,
+                  opacity: 0.25 + explode * 0.75
+                }}
+              >
+                <BatteryCharging className="w-10 h-10 text-sky-400" />
+                <span className="text-[10px] font-bold text-sky-200 mt-1">MagSafe Power Cell</span>
+              </div>
+
+              {/* Layer 4 (Front): Photorealistic Burgundy iPhone OLED Display */}
+              <img
+                src="/uploads/products/burgundy_front.jpg"
+                alt="iPhone 18 Pro Max Burgundy OLED Display"
+                style={{
+                  transform: `translateZ(${120 * explode}px) translateX(${48 * explode}px)`,
+                  WebkitMaskImage: 'radial-gradient(circle, black 52%, transparent 88%)',
+                  maskImage: 'radial-gradient(circle, black 52%, transparent 88%)'
+                }}
+                className="absolute inset-0 w-full h-full object-contain pointer-events-none"
               />
             </div>
           </div>
