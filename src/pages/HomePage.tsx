@@ -57,7 +57,7 @@ export default function HomePage() {
 
       {/* Side-by-Side Promotional Banner Cards (Horizontal scroll on mobile, grid on desktop) */}
       {banners.length > 0 && (
-        <section className="animate-fade-slide-up">
+        <section id="store-deals" className="animate-fade-slide-up scroll-mt-28">
           <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-1">
             {banners.slice(0, 3).map((b, idx) => (
               <Link
