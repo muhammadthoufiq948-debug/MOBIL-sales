@@ -7,6 +7,7 @@ export default function LoginPage() {
   const { login, notify, bootstrap } = useStore();
   const navigate = useNavigate();
   const siteName = bootstrap.settings?.site_name || 'Mobile Corner';
+  const loginBg = bootstrap.settings?.login_bg_url || '';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,8 +31,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[#f1f3f6] flex items-center justify-center px-4 py-8">
-      <div className="max-w-[850px] w-full bg-white shadow-sm rounded-xs overflow-hidden grid md:grid-cols-5 min-h-[520px]">
+    <div
+      className="min-h-[calc(100vh-140px)] flex items-center justify-center px-4 py-10 bg-cover bg-center relative overflow-hidden"
+      style={
+        loginBg
+          ? { backgroundImage: `url(${loginBg})` }
+          : { background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%)' }
+      }
+    >
+      {/* Overlay */}
+      <div className={`absolute inset-0 ${loginBg ? 'bg-slate-950/60 backdrop-blur-[3px]' : 'bg-slate-950/20'}`} />
+
+      {/* Ambient Glow Orbs */}
+      <div className="absolute -top-24 -left-24 w-72 h-72 bg-blue-500/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-[850px] w-full bg-white shadow-2xl rounded-2xl overflow-hidden grid md:grid-cols-5 min-h-[500px] relative z-10">
         {/* Left Flipkart-style Blue Panel */}
         <div className="md:col-span-2 bg-[#2874f0] text-white p-8 sm:p-9 flex flex-col justify-between">
           <div>
