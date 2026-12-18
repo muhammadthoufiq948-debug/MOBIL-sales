@@ -7,7 +7,7 @@
       "destination": "/api/index.js"
     },
     {
-      "source": "/((?!uploads/|assets/|favicon).*)",
+      "source": "/((?!uploads/|assets/|favicon|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ]
