@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, ChevronDown, Camera, ShieldCheck, Cpu, BatteryCharging, Laptop, Smartphone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import iphoneStartImg from '../assets/iphone-18-start.jpg';
+import iphoneExplodedImg from '../assets/iphone-18-exploded.jpg';
 
 function smoothstep(edge0: number, edge1: number, x: number) {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -62,13 +64,15 @@ export default function Hero3DShowcase() {
     manualMode === 'auto' ? (elapsed < 6 ? 'phone' : 'laptop') : manualMode;
 
   // 0..1s: Lift & Rotate -> 1..2.6s: Explode parts -> 2.6..4s: Hover -> 4..5.2s: Snap Reassemble -> 5.2..6s: Hold
-  const explode = smoothstep(0.8, 2.3, localTime) - smoothstep(3.8, 5.1, localTime);
-  const rotY = -18 - Math.sin((localTime / 6) * Math.PI) * 16 + scrollProgress * 18;
-  const rotX = 6 + Math.sin((localTime / 6) * Math.PI) * 6;
+  const autoExplode = smoothstep(0.8, 2.3, localTime) - smoothstep(3.8, 5.1, localTime);
+  const scrollExplode = smoothstep(0.08, 0.55, scrollProgress) - smoothstep(0.68, 0.98, scrollProgress);
+  const explode = Math.max(0, Math.min(1, Math.max(autoExplode, scrollExplode)));
+  const rotY = -12 - Math.sin((localTime / 6) * Math.PI) * 10 + scrollProgress * 14;
+  const rotX = 4 + Math.sin((localTime / 6) * Math.PI) * 4;
   const floatY = Math.sin(elapsed * 2) * 8;
 
   return (
-    <div ref={trackRef} className="relative w-full min-h-[130vh] md:min-h-[145vh]">
+    <div ref={trackRef} className="relative w-full min-h-[150vh] md:min-h-[175vh]">
       <div className="sticky top-24 sm:top-28 w-full overflow-hidden bg-black text-white py-8 sm:py-10 px-4 sm:px-8 border-y border-white/10">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 min-h-[430px] sm:min-h-[490px]">
           {/* Left Copy */}
@@ -185,75 +189,44 @@ export default function Hero3DShowcase() {
               />
             ) : activeDevice === 'phone' ? (
               <div
-                className="relative w-64 h-64 sm:w-[370px] sm:h-[370px]"
+                className="relative w-72 h-[360px] sm:w-[440px] sm:h-[460px] flex items-center justify-center"
                 style={{
                   transformStyle: 'preserve-3d',
-                  transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`
+                  transform: `translateY(${floatY}px) rotateX(${rotX}deg) rotateY(${rotY * (1 - explode * 0.6)}deg)`
                 }}
               >
-                {/* Camera Rings */}
+                {/* Subtle studio rim glow */}
                 <div
-                  className="absolute left-[20%] top-[16%] w-16 h-16 rounded-2xl border border-rose-300/70 bg-black grid grid-cols-2 gap-1.5 p-2"
-                  style={{
-                    transform: `translateZ(${-165 * explode}px) translateX(${-165 * explode}px)`,
-                    opacity: explode > 0.08 ? Math.min(1, explode * 1.5) : 0
-                  }}
-                >
-                  <div className="rounded-full border-2 border-rose-300/80 bg-black" />
-                  <div className="rounded-full border-2 border-rose-300/80 bg-black" />
-                  <div className="rounded-full border-2 border-rose-300/80 bg-black" />
-                  <div className="rounded-full bg-amber-200/80 scale-50" />
-                </div>
-
-                {/* Phone Back */}
-                <img
-                  src="/uploads/products/burgundy_back.jpg"
-                  alt="Burgundy Back"
-                  style={{
-                    transform: `translateZ(${-110 * explode}px) translateX(${-110 * explode}px)`,
-                    opacity: explode > 0.05 ? 1 : 0
-                  }}
-                  className="absolute inset-0 w-full h-full object-contain pointer-events-none mix-blend-screen"
+                  className="absolute inset-8 rounded-full bg-rose-900/20 blur-3xl pointer-events-none transition-opacity duration-500"
+                  style={{ opacity: 0.4 + explode * 0.5 }}
                 />
 
-                {/* Pro Silicon */}
-                <div
-                  className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[28px] bg-black border border-amber-400/70 flex flex-col items-center justify-center gap-4"
-                  style={{
-                    transform: `translate(-50%, -50%) translateZ(${-35 * explode}px) translateX(${-35 * explode}px)`,
-                    opacity: explode > 0.08 ? Math.min(1, explode * 1.5) : 0
-                  }}
-                >
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-black text-[11px] flex flex-col items-center justify-center">
-                    <span>PRO</span>
-                    <span className="text-[8px]">SILICON</span>
-                  </div>
-                  <div className="w-20 h-20 rounded-full border-4 border-amber-400/80 flex items-center justify-center">
-                    <div className="w-12 h-12 rounded-full border-2 border-amber-300/70" />
-                  </div>
-                </div>
-
-                {/* Battery */}
-                <div
-                  className="absolute left-1/2 top-1/2 w-28 h-52 sm:w-36 sm:h-64 rounded-[26px] bg-black border border-sky-400/70 flex flex-col items-center justify-center"
-                  style={{
-                    transform: `translate(-50%, -50%) translateZ(${45 * explode}px) translateX(${45 * explode}px)`,
-                    opacity: explode > 0.08 ? Math.min(1, explode * 1.5) : 0
-                  }}
-                >
-                  <BatteryCharging className="w-10 h-10 text-sky-400" />
-                  <span className="text-[10px] font-bold text-sky-200 mt-1">MagSafe Power Cell</span>
-                </div>
-
-                {/* Pure-Black Front iPhone */}
+                {/* Start Frame: Assembled iPhone 18 Pro Max Burgundy */}
                 <img
-                  src="/uploads/products/burgundy_black_hero.jpg"
+                  src={iphoneStartImg}
                   alt="iPhone 18 Pro Max Burgundy"
                   style={{
-                    transform: `translateZ(${130 * explode}px) translateX(${125 * explode}px)`
+                    opacity: 1 - smoothstep(0.15, 0.65, explode),
+                    transform: `scale(${1 + explode * 0.08})`,
+                  }}
+                  className="absolute inset-0 w-full h-full object-contain pointer-events-none mix-blend-screen transition-[filter] duration-300"
+                />
+
+                {/* End Frame: Exploded Technical Architecture */}
+                <img
+                  src={iphoneExplodedImg}
+                  alt="iPhone 18 Pro Max Exploded Internal Architecture"
+                  style={{
+                    opacity: smoothstep(0.2, 0.75, explode),
+                    transform: `scale(${0.92 + explode * 0.12})`,
                   }}
                   className="absolute inset-0 w-full h-full object-contain pointer-events-none mix-blend-screen"
                 />
+
+                {/* Live State Indicator Pill */}
+                <div className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-[10px] font-semibold tracking-widest uppercase text-rose-200 pointer-events-none">
+                  {explode > 0.45 ? 'Exploded Architecture' : 'Burgundy Titanium'}
+                </div>
               </div>
             ) : (
               /* Laptop 3D Disassembly & Assembly */
