@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Zap, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import brandLogo from '../assets/mobile-corner-logo.jpg';
 
 export default function LoginPage() {
   const { login, notify, bootstrap } = useStore();
   const navigate = useNavigate();
-  const siteName = bootstrap.settings?.site_name || 'Mobil Corner';
-  const loginBg = bootstrap.settings?.login_bg_url || '';
+  const siteName = bootstrap.settings?.site_name || 'Mobile Corner';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,85 +30,100 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      className="min-h-[calc(100vh-140px)] flex items-center justify-center px-4 py-10 bg-cover bg-center relative overflow-hidden"
-      style={
-        loginBg
-          ? { backgroundImage: `url(${loginBg})` }
-          : { background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%)' }
-      }
-    >
-      {/* Overlay */}
-      <div className={`absolute inset-0 ${loginBg ? 'bg-slate-950/60 backdrop-blur-[3px]' : 'bg-slate-950/20'}`} />
-
-      {/* Animated Ambient Glow Orbs */}
-      <div className="absolute -top-24 -left-24 w-72 h-72 bg-blue-500/30 rounded-full blur-3xl animate-float-slow pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-amber-400/20 rounded-full blur-3xl animate-float-delayed pointer-events-none" />
-
-      <div className="max-w-3xl w-full relative z-10 animate-fade-slide-up">
-        <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/20 overflow-hidden grid md:grid-cols-5">
-          <div className="md:col-span-2 bg-gradient-to-br from-[#2874f0] to-indigo-700 text-white p-7 flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute -right-10 -bottom-10 w-36 h-36 bg-white/10 rounded-full animate-float-slow pointer-events-none" />
-            <div>
-              <span className="inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full text-[11px] font-bold mb-4">
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-300" /> Secure Sign-In
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold mb-2">Login</h1>
-              <p className="text-sm text-blue-100 leading-relaxed">
-                Direct login with Email &amp; Password. Access your Orders, Wishlist &amp; Saved Addresses.
-              </p>
-            </div>
-            <div className="mt-8 flex items-center gap-2 text-amber-300 font-bold text-sm">
-              <Zap className="w-5 h-5 fill-current" /> {siteName}
-            </div>
+    <div className="min-h-[calc(100vh-140px)] bg-[#f1f3f6] flex items-center justify-center px-4 py-8">
+      <div className="max-w-[850px] w-full bg-white shadow-sm rounded-xs overflow-hidden grid md:grid-cols-5 min-h-[520px]">
+        {/* Left Flipkart-style Blue Panel */}
+        <div className="md:col-span-2 bg-[#2874f0] text-white p-8 sm:p-9 flex flex-col justify-between">
+          <div>
+            <h1 className="text-[28px] font-semibold tracking-tight mb-3">Login</h1>
+            <p className="text-[17px] text-[#dbdbdb] leading-snug font-normal">
+              Get access to your Orders, Wishlist and Recommendations
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="md:col-span-3 p-6 sm:p-8 space-y-4">
-            <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1">Email Address</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#2874f0] focus:ring-2 focus:ring-blue-100 transition"
+          <div className="mt-8 flex flex-col items-center">
+            {/* Minimal Flipkart-inspired shopping & device illustration */}
+            <svg
+              viewBox="0 0 220 140"
+              className="w-48 h-32 mb-4"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <circle cx="110" cy="70" r="56" fill="#1e5fd4" />
+              <circle cx="148" cy="26" r="10" fill="#ffe500" />
+              <rect x="64" y="42" width="92" height="58" rx="4" fill="#e2e8f0" />
+              <rect x="70" y="48" width="80" height="44" rx="2" fill="#ffffff" />
+              <circle cx="110" cy="64" r="9" fill="#cbd5e1" />
+              <path d="M95 85c0-7 6.7-12 15-12s15 5 15 12" fill="#cbd5e1" />
+              <rect x="50" y="100" width="120" height="6" rx="3" fill="#cbd5e1" />
+              <rect x="44" y="64" width="26" height="36" rx="3" fill="#fb641b" />
+              <rect x="148" y="68" width="28" height="32" rx="3" fill="#ffe500" />
+            </svg>
+            <div className="flex items-center gap-2 bg-[#0F172A]/90 px-3 py-1.5 rounded-lg border border-white/15">
+              <img
+                src={bootstrap.settings?.logo_url || brandLogo}
+                alt={siteName}
+                className="h-5 w-5 rounded object-cover"
               />
+              <span className="text-xs font-bold text-white">{siteName}</span>
             </div>
+          </div>
+        </div>
+
+        {/* Right White Form Panel */}
+        <form onSubmit={handleSubmit} className="md:col-span-3 p-8 sm:p-10 flex flex-col justify-between bg-white">
+          <div className="space-y-6">
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1">Password</label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#2874f0] focus:ring-2 focus:ring-blue-100 transition"
-              />
+              <h2 className="text-base font-semibold text-slate-900">Log in for the best experience</h2>
+              <p className="text-xs text-slate-500 mt-0.5">Enter your Email-ID and password to continue</p>
             </div>
+
+            <div className="space-y-5">
+              <div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter Email-ID"
+                  className="w-full border-b border-slate-300 focus:border-[#2874f0] py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition bg-transparent"
+                />
+              </div>
+
+              <div>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter Password"
+                  className="w-full border-b border-slate-300 focus:border-[#2874f0] py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition bg-transparent"
+                />
+              </div>
+            </div>
+
+            <p className="text-[12px] text-slate-500 leading-relaxed">
+              By continuing, you agree to {siteName}&apos;s{' '}
+              <span className="text-[#2874f0] font-medium">Terms of Use</span> and{' '}
+              <span className="text-[#2874f0] font-medium">Privacy Policy</span>.
+            </p>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#fb641b] hover:bg-orange-600 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2 transition"
+              className="w-full bg-[#fb641b] hover:bg-[#e55a16] disabled:opacity-60 text-white font-semibold py-3.5 rounded-xs text-sm shadow-xs transition cursor-pointer"
             >
-              {loading ? 'Logging in...' : <>LOGIN <ArrowRight className="w-4 h-4" /></>}
+              {loading ? 'Logging in...' : 'Continue'}
             </button>
+          </div>
 
-            <div className="text-center text-sm pt-1">
-              New to {siteName}?{' '}
-              <Link to="/register" className="text-[#2874f0] font-bold hover:underline">
-                Create an account
-              </Link>
-            </div>
-
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
-              <div className="font-bold text-slate-700">Quick Credentials:</div>
-              <div>Customer: <code>rahul@example.com</code> / <code>Customer@123</code></div>
-              <div>Admin: <code>muhammadthoufiq948@gmail.com</code> / <code>Admin@123</code></div>
-            </div>
-          </form>
-        </div>
+          <div className="text-center text-sm pt-8">
+            <Link to="/register" className="text-[#2874f0] font-semibold hover:underline">
+              New to {siteName}? Create an account
+            </Link>
+          </div>
+        </form>
       </div>
     </div>
   );
