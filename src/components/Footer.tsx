@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Truck, RotateCcw, Headphones, Zap } from 'lucide-react';
+import { ShieldCheck, Truck, RotateCcw, Headphones } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import brandLogo from '../assets/mobile-corner-logo.jpg';
 
 export default function Footer() {
   const { bootstrap } = useStore();
@@ -46,8 +47,8 @@ export default function Footer() {
       {/* Main Footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
         <div>
-          <div className="flex items-center gap-2 text-white font-extrabold text-lg italic mb-3">
-            <Zap className="w-5 h-5 text-amber-400 fill-current" />
+          <div className="flex items-center gap-2.5 text-white font-extrabold text-lg mb-3">
+            <img src={s.logo_url || brandLogo} alt={siteName} className="h-8 w-8 rounded-lg object-cover shrink-0" />
             {siteName}
           </div>
           <p className="text-slate-400 leading-relaxed mb-3">

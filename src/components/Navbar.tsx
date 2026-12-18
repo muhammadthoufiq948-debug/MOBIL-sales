@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { api, formatPrice } from '../lib/api';
+import brandLogo from '../assets/mobile-corner-logo.jpg';
 
 const ADMIN_ROLES = new Set(['super_admin', 'admin', 'order_manager', 'catalog_manager']);
 
@@ -91,13 +92,13 @@ export default function Navbar() {
             {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 bg-[#ffe500] hover:bg-yellow-300 transition px-3.5 py-1.5 rounded-xl shadow-xs">
-            {settings.logo_url ? (
-              <img src={settings.logo_url} alt={siteName} className="h-5 w-auto object-contain" />
-            ) : (
-              <Zap className="w-4 h-4 text-[#2874f0] fill-[#2874f0]" />
-            )}
-            <span className="font-extrabold italic text-slate-900 text-sm sm:text-base tracking-tight">
+          <Link to="/" className="flex items-center gap-2.5 bg-[#0F172A] hover:bg-slate-800 transition px-3 py-1.5 rounded-xl shadow-xs border border-slate-700/60">
+            <img
+              src={settings.logo_url || brandLogo}
+              alt={siteName}
+              className="h-7 w-7 rounded-md object-cover shrink-0"
+            />
+            <span className="font-extrabold text-white text-sm sm:text-base tracking-tight">
               {siteName}
             </span>
           </Link>
