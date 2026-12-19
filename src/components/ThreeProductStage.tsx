@@ -61,6 +61,70 @@ function createExtrudedPanel(
   return new THREE.Mesh(geo, material);
 }
 
+function createHollowFrame(
+  width: number,
+  height: number,
+  thickness: number,
+  depth: number,
+  radius: number,
+  material: THREE.Material
+) {
+  const outer = createRoundedRectShape(width, height, radius);
+  const inner = createRoundedRectShape(
+    width - thickness * 2,
+    height - thickness * 2,
+    Math.max(0.04, radius - thickness * 0.6)
+  );
+  outer.holes.push(inner);
+  const geo = new THREE.ExtrudeGeometry(outer, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.015,
+    bevelSegments: 3,
+    curveSegments: 16,
+  });
+  geo.center();
+  return new THREE.Mesh(geo, material);
+}
+
+function createKeyboardTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#090b10';
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // 6 rows of backlit Apple Magic Keyboard keys
+  const rows = [14, 14, 13, 12, 11, 8];
+  const rowY = [28, 102, 176, 250, 324, 398];
+  const keyH = 58;
+
+  rows.forEach((count, rIdx) => {
+    const padX = 24;
+    const totalW = 1024 - padX * 2;
+    const gap = 10;
+    const keyW = (totalW - gap * (count - 1)) / count;
+    for (let c = 0; c < count; c++) {
+      const x = padX + c * (keyW + gap);
+      const y = rowY[rIdx];
+      ctx.fillStyle = '#181c24';
+      ctx.beginPath();
+      ctx.roundRect(x, y, keyW, keyH, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createOLEDTexture(variant: 'iphone' | 'macbook') {
   const canvas = document.createElement('canvas');
   canvas.width = variant === 'iphone' ? 512 : 1024;
@@ -364,6 +428,21 @@ export default function ThreeProductStage({
     keyWell.position.set(0, 0.025, -0.25);
     macKeyboardDeck.add(keyWell);
 
+    const kbTex = createKeyboardTexture();
+    const kbSurface = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.68, 1.0),
+      new THREE.MeshStandardMaterial({
+        map: kbTex,
+        emissive: 0xffffff,
+        emissiveMap: kbTex,
+        emissiveIntensity: 0.35,
+        roughness: 0.35,
+      })
+    );
+    kbSurface.rotation.x = -Math.PI / 2;
+    kbSurface.position.set(0, 0.042, -0.25);
+    macKeyboardDeck.add(kbSurface);
+
     const trackpad = createExtrudedPanel(1.25, 0.78, 0.012, 0.05, darkAnodizedMat, 0.004);
     trackpad.rotation.x = Math.PI / 2;
     trackpad.position.set(0, 0.024, 0.65);
@@ -402,7 +481,7 @@ export default function ThreeProductStage({
     phoneMagSafe.add(coilMesh, alignBar);
     phoneGroup.add(phoneMagSafe);
 
-    const phoneFrame = createExtrudedPanel(1.54, 3.1, 0.14, 0.26, burgundyTitaniumMat, 0.02);
+    const phoneFrame = createHollowFrame(1.54, 3.1, 0.09, 0.14, 0.26, burgundyTitaniumMat);
     phoneGroup.add(phoneFrame);
 
     const phoneBattery = createExtrudedPanel(0.92, 1.82, 0.075, 0.08, batteryMat, 0.01);
@@ -500,21 +579,22 @@ export default function ThreeProductStage({
 
       if (m === 'macbook') {
         targetMacX = 0;
-        targetMacY = -0.45;
-        targetMacZ = 0.6;
-        targetMacRotY = rm ? 0.3 : Math.sin(t * 0.45) * 0.75 + sp * 2.2;
-        targetMacLid = -0.48;
+        targetMacY = -0.82;
+        targetMacZ = 0.2;
+        targetMacRotY = rm ? 0.32 : Math.sin(t * 0.45) * 0.45 + 0.22;
+        targetMacRotX = 0.22;
+        targetMacLid = -0.28;
         targetMacExplode = Math.max(autoPulse * 0.85, smoothstep(0.05, 0.7, sp));
-        targetPhoneX = 8.5;
-        targetCamZ = isCompact ? 9.5 : 7.0;
+        targetPhoneX = 9.5;
+        targetCamZ = isCompact ? 10.8 : 8.5;
       } else if (m === 'iphone') {
         targetPhoneX = 0;
         targetPhoneY = 0.05;
-        targetPhoneZ = 0.8;
-        targetPhoneRotY = rm ? -0.4 : Math.sin(t * 0.5) * 0.9 + sp * 2.8;
+        targetPhoneZ = 0.6;
+        targetPhoneRotY = rm ? -0.35 : Math.sin(t * 0.55) * 0.75;
         targetPhoneExplode = Math.max(autoPulse * 0.9, smoothstep(0.05, 0.7, sp));
         targetMacX = -9.5;
-        targetCamZ = isCompact ? 8.6 : 6.4;
+        targetCamZ = isCompact ? 9.2 : 6.9;
       } else if (m === 'duo') {
         targetMacLid = -0.38;
         targetMacRotY = 0.38 + Math.sin(t * 0.35) * 0.12;
@@ -533,13 +613,14 @@ export default function ThreeProductStage({
           // Act 2: MacBook Pro 3D Exploded View
           const p = smoothstep(0.25, 0.55, sp);
           targetMacX = lerp(isCompact ? -0.9 : -1.95, 0, smoothstep(0.25, 0.35, sp));
-          targetMacY = -0.45;
-          targetMacZ = 0.4;
-          targetMacRotY = 0.32 + p * Math.PI * 0.75;
-          targetMacLid = -0.48;
+          targetMacY = -0.78;
+          targetMacZ = 0.2;
+          targetMacRotY = 0.25 + Math.sin(p * Math.PI) * 0.65;
+          targetMacRotX = 0.22;
+          targetMacLid = -0.28;
           targetMacExplode = Math.sin(p * Math.PI);
-          targetPhoneX = isCompact ? 5.5 : 6.8;
-          targetCamZ = isCompact ? 9.6 : 7.3;
+          targetPhoneX = isCompact ? 6.5 : 8.5;
+          targetCamZ = isCompact ? 10.8 : 8.5;
         } else if (sp < 0.82) {
           // Act 3: iPhone 18 Pro Max Burgundy 3D Exploded View
           const p = smoothstep(0.55, 0.82, sp);
@@ -644,6 +725,7 @@ export default function ThreeProductStage({
       pmrem.dispose();
       envTex.dispose();
       pcbTex.dispose();
+      kbTex.dispose();
       iphoneScreenTex.dispose();
       macScreenTex.dispose();
       renderer.dispose();
