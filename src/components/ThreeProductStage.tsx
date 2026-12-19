@@ -323,7 +323,7 @@ export default function ThreeProductStage({
         tCamZ = isCompact ? 8.4 : 6.4;
       }
 
-      const d = rm ? 1 : 0.14;
+      const d = rm ? 1 : 0.065;
       cur.spread = lerp(cur.spread, tSpread, d);
       cur.assembledA = lerp(cur.assembledA, tAssembledA, d);
       cur.layersA = lerp(cur.layersA, tLayersA, d);

@@ -106,7 +106,7 @@ export default function Hero3DShowcase() {
       {/* =========================================================
           SECTION 1 (TOP): IPHONE 18 PRO MAX BURGUNDY 3D
       ========================================================= */}
-      <div ref={iphoneTrackRef} className="relative w-full min-h-[240vh] bg-black">
+      <div ref={iphoneTrackRef} className="relative w-full min-h-[380vh] bg-black">
         <div className="sticky top-[88px] sm:top-[104px] w-full h-[calc(100dvh-92px)] sm:h-[calc(100vh-108px)] flex items-center overflow-hidden bg-black text-white py-3 sm:py-6 px-4 sm:px-8 border-b border-white/10">
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute left-1/3 top-1/4 w-[380px] h-[380px] rounded-full bg-rose-900/15 blur-[140px]" />
@@ -222,7 +222,7 @@ export default function Hero3DShowcase() {
       {/* =========================================================
           SECTION 2 (BELOW): MACBOOK PRO SPACE BLACK 3D
       ========================================================= */}
-      <div ref={macTrackRef} className="relative w-full min-h-[220vh] bg-black">
+      <div ref={macTrackRef} className="relative w-full min-h-[340vh] bg-black">
         <div className="sticky top-[88px] sm:top-[104px] w-full h-[calc(100dvh-92px)] sm:h-[calc(100vh-108px)] flex items-center overflow-hidden bg-black text-white py-3 sm:py-6 px-4 sm:px-8 border-b border-white/10">
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute right-1/3 top-1/4 w-[380px] h-[380px] rounded-full bg-sky-900/15 blur-[140px]" />
