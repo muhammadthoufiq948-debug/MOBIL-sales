@@ -8,9 +8,12 @@ import {
   ShieldCheck,
   Cpu,
   BatteryCharging,
+  Laptop,
+  Smartphone,
   Layers,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import type { StageMode } from './ThreeProductStage';
 
 const ThreeProductStage = lazy(() => import('./ThreeProductStage'));
 
@@ -20,6 +23,7 @@ export default function Hero3DShowcase() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [mode, setMode] = useState<StageMode>('auto');
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
   const heroVideoUrl = bootstrap.settings?.hero_video_url || '';
@@ -61,63 +65,61 @@ export default function Hero3DShowcase() {
     };
   }, []);
 
-  const currentScene =
-    scrollProgress < 0.14
-      ? 'scene1'
-      : scrollProgress < 0.34
-      ? 'scene2'
-      : scrollProgress < 0.56
-      ? 'scene3'
-      : scrollProgress < 0.76
-      ? 'scene4'
-      : scrollProgress < 0.91
-      ? 'scene5'
-      : 'scene6';
+  const currentAct: 'duo' | 'iphone' | 'macbook' | 'finale' =
+    mode === 'iphone'
+      ? 'iphone'
+      : mode === 'macbook'
+      ? 'macbook'
+      : scrollProgress < 0.14
+      ? 'duo'
+      : scrollProgress < 0.52
+      ? 'iphone'
+      : scrollProgress < 0.88
+      ? 'macbook'
+      : 'finale';
 
-  const sceneCopy = {
-    scene1: {
-      badge: 'SCENE 01 • IPHONE 18 PRO MAX BURGUNDY',
-      titleStart: 'iPhone 18 Pro Max ',
-      titleHighlight: 'Burgundy.',
+  const copy = {
+    duo: {
+      badge: 'MACBOOK PRO & IPHONE 18 PRO MAX • STUDIO 3D',
+      titleStart: 'Flagship ',
+      titleHighlight: 'Architecture.',
+      highlightClass: 'from-rose-400 via-pink-200 to-sky-300',
       description:
-        'Assembled in Grade-5 Deep Burgundy Titanium. Scroll down to disassemble every precision-engineered internal layer.',
+        'Space Black MacBook Pro and Deep Burgundy iPhone 18 Pro Max. Scroll down to disassemble every internal layer of both devices in real time.',
+      ctaText: 'Shop Flagship Mobiles',
+      ctaLink: '/category/mobiles-tablets',
     },
-    scene2: {
-      badge: 'SCENE 02 • DISASSEMBLY IN MOTION',
-      titleStart: 'Precision ',
-      titleHighlight: 'Separates.',
-      description:
-        'Front OLED display, titanium shield, motherboard, Li-ion battery, triple camera array, and rear glass glide apart in 3D space.',
-    },
-    scene3: {
-      badge: 'SCENE 03 • 7-LAYER EXPLODED ARCHITECTURE',
-      titleStart: 'Seven Layers. ',
-      titleHighlight: 'One Masterpiece.',
-      description:
-        'Every internal module floats in parallel studio alignment — framed in rose-burgundy metallic reflections.',
-    },
-    scene4: {
-      badge: 'SCENE 04 • INTERNAL ENGINEERING',
-      titleStart: 'Pro Silicon & ',
-      titleHighlight: 'Triple Optics.',
-      description:
-        'Zooming into the 48MP sapphire camera array, stacked Pro Neural Silicon logic board, 18.2Wh power cell, and CNC titanium chassis.',
-    },
-    scene5: {
-      badge: 'SCENE 05 • PRECISION REASSEMBLY',
-      titleStart: 'Returning To ',
-      titleHighlight: 'Unity.',
-      description:
-        'All seven components glide back into micron-accurate alignment and lock seamlessly inside the Burgundy Titanium frame.',
-    },
-    scene6: {
-      badge: 'SCENE 06 • FINAL HERO REVEAL',
+    iphone: {
+      badge: 'IPHONE 18 PRO MAX • 7-LAYER BURGUNDY EXPLODED',
       titleStart: 'Burgundy ',
-      titleHighlight: 'Perfection.',
+      titleHighlight: 'Titanium.',
+      highlightClass: 'from-rose-400 via-pink-200 to-amber-200',
       description:
-        'Fully assembled and ready. Experience flagship mobile engineering — explore deals and models below.',
+        'Front OLED display, titanium shield, Pro Silicon motherboard, triple 48MP camera array, 18.2Wh battery, CNC frame, and rear wine-red glass.',
+      ctaText: 'Shop Flagship Mobiles',
+      ctaLink: '/category/mobiles-tablets',
     },
-  }[currentScene];
+    macbook: {
+      badge: 'MACBOOK PRO • 5-LAYER SPACE BLACK EXPLODED',
+      titleStart: 'MacBook Pro ',
+      titleHighlight: 'Space Black.',
+      highlightClass: 'from-sky-300 via-indigo-200 to-white',
+      description:
+        'Liquid Retina XDR display lid, backlit Magic Keyboard deck, M-Series Pro Silicon logic board with dual fans, 6-cell battery, and unibody chassis.',
+      ctaText: 'Shop Pro Laptops',
+      ctaLink: '/category/laptops-computers',
+    },
+    finale: {
+      badge: 'REASSEMBLED PERFECTION • MOBILE CORNER',
+      titleStart: 'Locked Into ',
+      titleHighlight: 'Perfection.',
+      highlightClass: 'from-amber-200 via-rose-200 to-sky-200',
+      description:
+        'Every component returns smoothly into micron-accurate alignment. Explore verified flagship smartphones, MacBooks, and deals below.',
+      ctaText: 'Explore Store Deals',
+      ctaLink: '/products?deal=true',
+    },
+  }[currentAct];
 
   return (
     <div
@@ -132,18 +134,19 @@ export default function Hero3DShowcase() {
       className="relative w-full min-h-[340vh] bg-black"
     >
       <div className="sticky top-[88px] sm:top-[104px] w-full min-h-[calc(100vh-104px)] flex items-center overflow-hidden bg-black text-white py-6 sm:py-8 px-4 sm:px-8 border-b border-white/10">
-        {/* Subtle Burgundy Studio Backdrop */}
+        {/* Subtle Studio Backdrop Glow */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute left-1/3 top-1/4 w-[420px] h-[420px] rounded-full bg-rose-900/15 blur-[140px]" />
+          <div className="absolute right-1/4 bottom-1/4 w-[380px] h-[380px] rounded-full bg-sky-900/15 blur-[140px]" />
         </div>
 
         <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
-          {/* Left Narrative */}
+          {/* Left Narrative & Controls */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-rose-300 tracking-wide">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                {sceneCopy.badge}
+                {copy.badge}
               </span>
               <a
                 href="#store-deals"
@@ -154,17 +157,50 @@ export default function Hero3DShowcase() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06]">
-              {sceneCopy.titleStart}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-pink-200 to-amber-200">
-                {sceneCopy.titleHighlight}
+              {copy.titleStart}
+              <span className={`text-transparent bg-clip-text bg-gradient-to-r ${copy.highlightClass}`}>
+                {copy.titleHighlight}
               </span>
             </h1>
 
             <p className="text-xs sm:text-sm md:text-base text-slate-300 max-w-lg leading-relaxed">
-              {sceneCopy.description}
+              {copy.description}
             </p>
 
-            {/* 7-Layer Component Highlights */}
+            {/* Device Switcher */}
+            <div className="flex flex-wrap gap-2 text-xs">
+              <button
+                onClick={() => setMode('auto')}
+                className={`px-3 py-1.5 rounded-full border font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                  mode === 'auto'
+                    ? 'bg-white text-black border-white'
+                    : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" /> Both Devices
+              </button>
+              <button
+                onClick={() => setMode('iphone')}
+                className={`px-3 py-1.5 rounded-full border font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                  mode === 'iphone'
+                    ? 'bg-rose-600 border-rose-500 text-white'
+                    : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5" /> iPhone 3D
+              </button>
+              <button
+                onClick={() => setMode('macbook')}
+                className={`px-3 py-1.5 rounded-full border font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                  mode === 'macbook'
+                    ? 'bg-[#2874f0] border-blue-500 text-white'
+                    : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                <Laptop className="w-3.5 h-3.5" /> MacBook 3D
+              </button>
+            </div>
+
             <div className="grid grid-cols-2 gap-2 text-xs pt-1">
               <span className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
                 <Camera className="w-4 h-4 text-rose-300 shrink-0" /> Triple 48MP Optics
@@ -173,19 +209,19 @@ export default function Hero3DShowcase() {
                 <Cpu className="w-4 h-4 text-amber-300 shrink-0" /> Pro Neural Silicon
               </span>
               <span className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-                <BatteryCharging className="w-4 h-4 text-sky-300 shrink-0" /> 18.2Wh Li-ion Cell
+                <BatteryCharging className="w-4 h-4 text-sky-300 shrink-0" /> Multi-Cell Power
               </span>
               <span className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" /> Burgundy Titanium
+                <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" /> 1 Yr Official Warranty
               </span>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
-                to="/category/mobiles-tablets"
+                to={copy.ctaLink}
                 className="bg-[#2874f0] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 transition"
               >
-                Shop Flagship Mobiles <ArrowRight className="w-4 h-4" />
+                {copy.ctaText} <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/products"
@@ -205,14 +241,14 @@ export default function Hero3DShowcase() {
               </div>
               <div className="h-1 w-full bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-rose-500 via-pink-300 to-amber-300 transition-[width] duration-75"
+                  className="h-full bg-gradient-to-r from-rose-500 via-pink-300 to-sky-400 transition-[width] duration-75"
                   style={{ width: `${Math.max(4, scrollProgress * 100)}%` }}
                 />
               </div>
             </div>
           </div>
 
-          {/* Right 7-Component 3D Stage */}
+          {/* Right Photorealistic 3D Stage */}
           <div className="lg:col-span-7 h-[320px] sm:h-[440px] lg:h-[520px] w-full relative">
             {heroVideoUrl ? (
               <video
@@ -234,7 +270,7 @@ export default function Hero3DShowcase() {
               >
                 <ThreeProductStage
                   scrollProgress={scrollProgress}
-                  mode="auto"
+                  mode={mode}
                   pointer={pointer}
                   reducedMotion={reducedMotion}
                 />

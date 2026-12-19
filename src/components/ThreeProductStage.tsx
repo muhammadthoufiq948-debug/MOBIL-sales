@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import iphoneStartUrl from '../assets/iphone-18-start.jpg';
 import iphoneExplodedRefUrl from '../assets/iphone-exploded-ref.jpg';
+import macbookStartUrl from '../assets/macbook-start.jpg';
+import macbookExplodedRefUrl from '../assets/macbook-exploded-ref.jpg';
 
-export type StageMode = 'auto' | 'duo' | 'macbook' | 'iphone';
+export type StageMode = 'auto' | 'iphone' | 'macbook';
 
 interface ThreeProductStageProps {
   scrollProgress: number;
@@ -25,11 +27,6 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
-/**
- * Slices a rectangular region from a loaded image and applies smooth luminance-based
- * alpha keying so pure-black studio background becomes transparent while preserving
- * glowing edges, burgundy metallic highlights, and internal details.
- */
 function createKeyedSliceTexture(
   img: HTMLImageElement,
   u0: number,
@@ -55,10 +52,7 @@ function createKeyedSliceTexture(
   const range = Math.max(1, lumHigh - lumLow);
 
   for (let i = 0; i < data.length; i += 4) {
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
-    const maxCh = Math.max(r, g, b);
+    const maxCh = Math.max(data[i], data[i + 1], data[i + 2]);
     if (maxCh <= lumLow) {
       data[i + 3] = 0;
     } else if (maxCh < lumHigh) {
@@ -77,16 +71,16 @@ function createKeyedSliceTexture(
   return { texture, aspect: sw / sh };
 }
 
-function createLightStreakTexture() {
+function createLightStreakTexture(color = '244, 63, 94') {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 64;
   const ctx = canvas.getContext('2d')!;
 
   const grad = ctx.createLinearGradient(0, 0, 512, 0);
-  grad.addColorStop(0, 'rgba(244, 63, 94, 0)');
-  grad.addColorStop(0.5, 'rgba(251, 113, 133, 0.85)');
-  grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+  grad.addColorStop(0, `rgba(${color}, 0)`);
+  grad.addColorStop(0.5, `rgba(${color}, 0.85)`);
+  grad.addColorStop(1, `rgba(${color}, 0)`);
 
   const vGrad = ctx.createLinearGradient(0, 0, 0, 64);
   vGrad.addColorStop(0, 'rgba(0,0,0,0)');
@@ -105,7 +99,6 @@ function createLightStreakTexture() {
 }
 
 interface LayerSpec {
-  key: string;
   u0: number;
   v0: number;
   u1: number;
@@ -115,87 +108,38 @@ interface LayerSpec {
   assembledPos: [number, number, number];
 }
 
-const LAYER_SPECS: LayerSpec[] = [
-  {
-    key: 'frontDisplay',
-    u0: 0.075,
-    v0: 0.055,
-    u1: 0.215,
-    v1: 0.87,
-    height: 3.15,
-    explodedPos: [-2.45, 0.02, 0.35],
-    assembledPos: [0, 0, 0.12],
-  },
-  {
-    key: 'displayShield',
-    u0: 0.212,
-    v0: 0.11,
-    u1: 0.325,
-    v1: 0.86,
-    height: 2.95,
-    explodedPos: [-1.62, 0.0, 0.2],
-    assembledPos: [0, 0, 0.06],
-  },
-  {
-    key: 'motherboard',
-    u0: 0.32,
-    v0: 0.12,
-    u1: 0.44,
-    v1: 0.86,
-    height: 2.9,
-    explodedPos: [-0.82, -0.02, 0.08],
-    assembledPos: [0, 0, 0.02],
-  },
-  {
-    key: 'cameraAssembly',
-    u0: 0.455,
-    v0: 0.08,
-    u1: 0.605,
-    v1: 0.34,
-    height: 1.05,
-    explodedPos: [0.05, 1.02, 0.05],
-    assembledPos: [-0.15, 0.72, -0.02],
-  },
-  {
-    key: 'battery',
-    u0: 0.435,
-    v0: 0.31,
-    u1: 0.595,
-    v1: 0.85,
-    height: 2.1,
-    explodedPos: [0.05, -0.34, 0.0],
-    assembledPos: [0, -0.18, 0.0],
-  },
-  {
-    key: 'titaniumChassis',
-    u0: 0.592,
-    v0: 0.07,
-    u1: 0.75,
-    v1: 0.88,
-    height: 3.12,
-    explodedPos: [1.05, 0.0, -0.12],
-    assembledPos: [0, 0, -0.04],
-  },
-  {
-    key: 'rearGlass',
-    u0: 0.755,
-    v0: 0.05,
-    u1: 0.935,
-    v1: 0.89,
-    height: 3.22,
-    explodedPos: [2.15, 0.02, -0.28],
-    assembledPos: [0, 0, -0.1],
-  },
+const IPHONE_LAYERS: LayerSpec[] = [
+  { u0: 0.075, v0: 0.055, u1: 0.215, v1: 0.87, height: 3.1, explodedPos: [-2.3, 0.02, 0.35], assembledPos: [0, 0, 0.1] },
+  { u0: 0.212, v0: 0.11, u1: 0.325, v1: 0.86, height: 2.9, explodedPos: [-1.5, 0.0, 0.2], assembledPos: [0, 0, 0.05] },
+  { u0: 0.32, v0: 0.12, u1: 0.44, v1: 0.86, height: 2.85, explodedPos: [-0.75, -0.02, 0.08], assembledPos: [0, 0, 0.02] },
+  { u0: 0.455, v0: 0.08, u1: 0.605, v1: 0.34, height: 1.02, explodedPos: [0.05, 0.96, 0.05], assembledPos: [-0.14, 0.7, -0.02] },
+  { u0: 0.435, v0: 0.31, u1: 0.595, v1: 0.85, height: 2.05, explodedPos: [0.05, -0.32, 0.0], assembledPos: [0, -0.18, 0.0] },
+  { u0: 0.592, v0: 0.07, u1: 0.75, v1: 0.88, height: 3.06, explodedPos: [0.98, 0.0, -0.12], assembledPos: [0, 0, -0.04] },
+  { u0: 0.755, v0: 0.05, u1: 0.935, v1: 0.89, height: 3.16, explodedPos: [2.0, 0.02, -0.28], assembledPos: [0, 0, -0.1] },
+];
+
+const MACBOOK_LAYERS: LayerSpec[] = [
+  // 1. Liquid Retina XDR Display Lid
+  { u0: 0.22, v0: 0.06, u1: 0.78, v1: 0.285, height: 1.15, explodedPos: [0, 1.48, 0.15], assembledPos: [0, 0.38, -0.15] },
+  // 2. Anodized Keyboard Deck & Trackpad
+  { u0: 0.22, v0: 0.24, u1: 0.78, v1: 0.47, height: 1.15, explodedPos: [0, 0.72, 0.1], assembledPos: [0, -0.18, 0.05] },
+  // 3. Logic Board + M-Series Pro Silicon + Dual Radial Fans
+  { u0: 0.25, v0: 0.43, u1: 0.75, v1: 0.625, height: 1.0, explodedPos: [0, 0.0, 0.05], assembledPos: [0, -0.25, 0.0] },
+  // 4. 6-Cell Li-Po Battery Pack
+  { u0: 0.25, v0: 0.58, u1: 0.74, v1: 0.755, height: 0.92, explodedPos: [0, -0.68, 0.0], assembledPos: [0, -0.3, -0.04] },
+  // 5. Space Black Unibody Bottom Chassis
+  { u0: 0.22, v0: 0.70, u1: 0.78, v1: 0.95, height: 1.25, explodedPos: [0, -1.35, -0.1], assembledPos: [0, -0.36, -0.08] },
 ];
 
 export default function ThreeProductStage({
   scrollProgress,
+  mode,
   pointer,
   reducedMotion,
 }: ThreeProductStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef({ scrollProgress, pointer, reducedMotion });
-  stateRef.current = { scrollProgress, pointer, reducedMotion };
+  const stateRef = useRef({ scrollProgress, mode, pointer, reducedMotion });
+  stateRef.current = { scrollProgress, mode, pointer, reducedMotion };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -220,71 +164,84 @@ export default function ThreeProductStage({
       0.1,
       100
     );
-    camera.position.set(0, 0.05, 7.2);
+    camera.position.set(0, 0.05, 7.6);
 
     const phoneRoot = new THREE.Group();
-    scene.add(phoneRoot);
+    const macRoot = new THREE.Group();
+    scene.add(phoneRoot, macRoot);
 
     const disposables: THREE.Texture[] = [];
-    const layerMeshes: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; spec: LayerSpec }[] = [];
-    let assembledMesh: THREE.Mesh | null = null;
-    let assembledMat: THREE.MeshBasicMaterial | null = null;
+    const phoneLayerMeshes: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; spec: LayerSpec }[] = [];
+    const macLayerMeshes: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; spec: LayerSpec }[] = [];
 
-    // Pink-burgundy light streaks
-    const streakTex = createLightStreakTexture();
-    disposables.push(streakTex);
-    const streakMat = new THREE.MeshBasicMaterial({
-      map: streakTex,
+    let phoneAssembled: THREE.Mesh | null = null;
+    let phoneAssembledMat: THREE.MeshBasicMaterial | null = null;
+    let macAssembled: THREE.Mesh | null = null;
+    let macAssembledMat: THREE.MeshBasicMaterial | null = null;
+
+    // Rose-burgundy light streaks for iPhone
+    const roseStreakTex = createLightStreakTexture('244, 63, 94');
+    disposables.push(roseStreakTex);
+    const roseStreakMat = new THREE.MeshBasicMaterial({
+      map: roseStreakTex,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    [-0.95, -0.1, 0.72].forEach((sy, idx) => {
-      const streak = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 0.24), streakMat);
-      streak.position.set(0, sy, -0.45 + idx * 0.12);
-      phoneRoot.add(streak);
+    [-0.9, -0.1, 0.7].forEach((sy, idx) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 0.22), roseStreakMat);
+      m.position.set(0, sy, -0.45 + idx * 0.12);
+      phoneRoot.add(m);
+    });
+
+    // Cool cyan light streaks for MacBook
+    const cyanStreakTex = createLightStreakTexture('56, 189, 248');
+    disposables.push(cyanStreakTex);
+    const cyanStreakMat = new THREE.MeshBasicMaterial({
+      map: cyanStreakTex,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    [-0.8, 0.0, 0.8].forEach((sy, idx) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 0.2), cyanStreakMat);
+      m.position.set(0, sy, -0.45 + idx * 0.12);
+      macRoot.add(m);
     });
 
     let disposed = false;
 
-    // Load Assembled Photorealistic Burgundy iPhone Start Image
-    const startImg = new Image();
-    startImg.crossOrigin = 'anonymous';
-    startImg.src = iphoneStartUrl;
-    startImg.onload = () => {
-      if (disposed) return;
-      const { texture, aspect } = createKeyedSliceTexture(startImg, 0.02, 0.02, 0.98, 0.98, 8, 28);
+    const loadImg = (src: string, cb: (img: HTMLImageElement) => void) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = src;
+      img.onload = () => {
+        if (!disposed) cb(img);
+      };
+    };
+
+    // Load iPhone Start + 7 Exploded Layers
+    loadImg(iphoneStartUrl, (img) => {
+      const { texture, aspect } = createKeyedSliceTexture(img, 0.02, 0.02, 0.98, 0.98, 8, 28);
       disposables.push(texture);
-      assembledMat = new THREE.MeshBasicMaterial({
+      phoneAssembledMat = new THREE.MeshBasicMaterial({
         map: texture,
         transparent: true,
         opacity: 1,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
-      const h = 3.55;
-      assembledMesh = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), assembledMat);
-      assembledMesh.renderOrder = 10;
-      phoneRoot.add(assembledMesh);
-    };
+      const h = 3.45;
+      phoneAssembled = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), phoneAssembledMat);
+      phoneAssembled.renderOrder = 10;
+      phoneRoot.add(phoneAssembled);
+    });
 
-    // Load & Segment the 7 Photorealistic Exploded Components from Reference Image
-    const refImg = new Image();
-    refImg.crossOrigin = 'anonymous';
-    refImg.src = iphoneExplodedRefUrl;
-    refImg.onload = () => {
-      if (disposed) return;
-      LAYER_SPECS.forEach((spec, idx) => {
-        const { texture, aspect } = createKeyedSliceTexture(
-          refImg,
-          spec.u0,
-          spec.v0,
-          spec.u1,
-          spec.v1,
-          12,
-          36
-        );
+    loadImg(iphoneExplodedRefUrl, (img) => {
+      IPHONE_LAYERS.forEach((spec, idx) => {
+        const { texture, aspect } = createKeyedSliceTexture(img, spec.u0, spec.v0, spec.u1, spec.v1, 12, 36);
         disposables.push(texture);
         const mat = new THREE.MeshBasicMaterial({
           map: texture,
@@ -297,146 +254,262 @@ export default function ThreeProductStage({
         mesh.position.set(...spec.assembledPos);
         mesh.renderOrder = idx + 1;
         phoneRoot.add(mesh);
-        layerMeshes.push({ mesh, mat, spec });
+        phoneLayerMeshes.push({ mesh, mat, spec });
       });
-    };
+    });
 
-    // Smooth Scroll-Controlled Render Loop (NO AUTOPLAY)
+    // Load MacBook Start + 5 Exploded Layers
+    loadImg(macbookStartUrl, (img) => {
+      const { texture, aspect } = createKeyedSliceTexture(img, 0.14, 0.06, 0.86, 0.94, 8, 26);
+      disposables.push(texture);
+      macAssembledMat = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const h = 3.2;
+      macAssembled = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), macAssembledMat);
+      macAssembled.renderOrder = 10;
+      macRoot.add(macAssembled);
+    });
+
+    loadImg(macbookExplodedRefUrl, (img) => {
+      MACBOOK_LAYERS.forEach((spec, idx) => {
+        const { texture, aspect } = createKeyedSliceTexture(img, spec.u0, spec.v0, spec.u1, spec.v1, 10, 32);
+        disposables.push(texture);
+        const mat = new THREE.MeshBasicMaterial({
+          map: texture,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.height * aspect, spec.height), mat);
+        mesh.position.set(...spec.assembledPos);
+        mesh.renderOrder = idx + 1;
+        macRoot.add(mesh);
+        macLayerMeshes.push({ mesh, mat, spec });
+      });
+    });
+
     let rafId = 0;
     const cur = {
-      spread: 0,
-      layersAlpha: 0,
-      assembledAlpha: 1,
-      rotY: 0,
-      rotX: 0,
-      camX: 0,
-      camY: 0.05,
-      camZ: 7.2,
-      lookX: 0,
-      lookY: 0,
-      streakOpacity: 0,
+      phoneX: 0,
+      phoneSpread: 0,
+      phoneAssembledA: 1,
+      phoneLayersA: 0,
+      phoneRotY: 0,
+      macX: 0,
+      macSpread: 0,
+      macAssembledA: 1,
+      macLayersA: 0,
+      macRotY: 0,
+      camZ: 7.6,
+      roseStreak: 0,
+      cyanStreak: 0,
+    };
+
+    const evaluateSingleDevice = (p: number, isCompact: boolean) => {
+      if (p < 0.14) {
+        return {
+          spread: 0,
+          assembledA: 1,
+          layersA: 0,
+          rotY: lerp(-0.14, 0.16, smoothstep(0, 0.14, p)),
+          camZ: isCompact ? 9.2 : 6.8,
+          streak: 0,
+        };
+      }
+      if (p < 0.36) {
+        const t = smoothstep(0.14, 0.36, p);
+        return {
+          spread: t,
+          assembledA: 1 - smoothstep(0.0, 0.35, t),
+          layersA: smoothstep(0.0, 0.35, t),
+          rotY: lerp(0.16, 0.08, t),
+          camZ: lerp(isCompact ? 9.2 : 6.8, isCompact ? 11.4 : 8.4, t),
+          streak: t * 0.6,
+        };
+      }
+      if (p < 0.68) {
+        const t = smoothstep(0.36, 0.68, p);
+        return {
+          spread: 1,
+          assembledA: 0,
+          layersA: 1,
+          rotY: lerp(0.08, -0.14, t),
+          camZ: isCompact ? 10.6 : 7.8,
+          streak: 0.65,
+        };
+      }
+      if (p < 0.88) {
+        const t = smoothstep(0.68, 0.88, p);
+        return {
+          spread: 1 - t,
+          assembledA: smoothstep(0.62, 1.0, t),
+          layersA: 1 - smoothstep(0.65, 1.0, t),
+          rotY: lerp(-0.14, 0.18, t),
+          camZ: lerp(isCompact ? 10.6 : 7.8, isCompact ? 9.2 : 6.8, t),
+          streak: (1 - t) * 0.5,
+        };
+      }
+      const t = smoothstep(0.88, 1.0, p);
+      return {
+        spread: 0,
+        assembledA: 1,
+        layersA: 0,
+        rotY: lerp(0.18, -0.15, t),
+        camZ: isCompact ? 9.0 : 6.6,
+        streak: 0,
+      };
     };
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const { scrollProgress: sp, pointer: ptr, reducedMotion: rm } = stateRef.current;
+      const { scrollProgress: sp, mode: m, pointer: ptr, reducedMotion: rm } = stateRef.current;
 
       const isCompact = container.clientWidth < 768;
       const pTotal = clamp01(sp);
 
-      let targetSpread = 0;
-      let targetLayersAlpha = 0;
-      let targetAssembledAlpha = 1;
-      let targetRotY = 0;
-      let targetRotX = 0;
-      let targetCamX = 0;
-      let targetCamY = 0.05;
-      let targetCamZ = isCompact ? 8.8 : 6.6;
-      let targetLookX = 0;
-      let targetLookY = 0;
-      let targetStreak = 0;
+      let tPhoneX = 0;
+      let tPhoneSpread = 0;
+      let tPhoneAssembledA = 0;
+      let tPhoneLayersA = 0;
+      let tPhoneRotY = 0;
+      let tRoseStreak = 0;
 
-      if (pTotal < 0.14) {
-        // SCENE 1: Initial Assembled Photorealistic Burgundy iPhone
-        const p = smoothstep(0, 0.14, pTotal);
-        targetAssembledAlpha = 1;
-        targetLayersAlpha = 0;
-        targetSpread = 0;
-        targetRotY = lerp(-0.18, 0.22, p);
-      } else if (pTotal < 0.34) {
-        // SCENE 2: Scroll to Disassemble
-        const p = smoothstep(0.14, 0.34, pTotal);
-        targetAssembledAlpha = 1 - smoothstep(0.02, 0.38, p);
-        targetLayersAlpha = smoothstep(0.0, 0.35, p);
-        targetSpread = p;
-        targetRotY = lerp(0.22, 0.12, p);
-        targetCamZ = lerp(isCompact ? 8.8 : 6.6, isCompact ? 11.2 : 8.2, p);
-        targetStreak = p * 0.55;
-      } else if (pTotal < 0.56) {
-        // SCENE 3: Full 7-Layer Exploded View (Matching Reference Image)
-        const p = smoothstep(0.34, 0.56, pTotal);
-        targetAssembledAlpha = 0;
-        targetLayersAlpha = 1;
-        targetSpread = 1;
-        targetRotY = lerp(0.12, -0.16, p);
-        targetRotX = Math.sin(p * Math.PI) * 0.06;
-        targetCamZ = isCompact ? 11.4 : 8.4;
-        targetStreak = 0.7;
-      } else if (pTotal < 0.76) {
-        // SCENE 4: Component Details (Triple Camera -> Motherboard -> Battery -> Chassis)
-        const p = smoothstep(0.56, 0.76, pTotal);
-        targetAssembledAlpha = 0;
-        targetLayersAlpha = 1;
-        targetSpread = 1;
-        targetRotY = lerp(-0.16, 0.14, p);
-        targetCamZ = isCompact ? 6.8 : 4.6;
-        targetStreak = 0.45;
-        if (p < 0.28) {
-          targetLookX = 0.05;
-          targetLookY = 0.95;
-        } else if (p < 0.55) {
-          targetLookX = -0.82;
-          targetLookY = 0.0;
-        } else if (p < 0.8) {
-          targetLookX = 0.05;
-          targetLookY = -0.32;
-        } else {
-          targetLookX = 1.05;
-          targetLookY = 0.0;
-        }
-      } else if (pTotal < 0.91) {
-        // SCENE 5: Reassembly
-        const p = smoothstep(0.76, 0.91, pTotal);
-        targetSpread = 1 - p;
-        targetLayersAlpha = 1 - smoothstep(0.65, 1.0, p);
-        targetAssembledAlpha = smoothstep(0.62, 1.0, p);
-        targetRotY = lerp(0.14, 0.22, p);
-        targetCamZ = lerp(isCompact ? 6.8 : 4.6, isCompact ? 8.8 : 6.6, p);
-        targetStreak = (1 - p) * 0.45;
+      let tMacX = 0;
+      let tMacSpread = 0;
+      let tMacAssembledA = 0;
+      let tMacLayersA = 0;
+      let tMacRotY = 0;
+      let tCyanStreak = 0;
+
+      let tCamZ = isCompact ? 9.8 : 7.6;
+
+      if (m === 'iphone') {
+        const st = evaluateSingleDevice(pTotal, isCompact);
+        tPhoneX = 0;
+        tPhoneSpread = st.spread;
+        tPhoneAssembledA = st.assembledA;
+        tPhoneLayersA = st.layersA;
+        tPhoneRotY = st.rotY;
+        tRoseStreak = st.streak;
+        tCamZ = st.camZ;
+        tMacX = -9;
+      } else if (m === 'macbook') {
+        const st = evaluateSingleDevice(pTotal, isCompact);
+        tMacX = 0;
+        tMacSpread = st.spread;
+        tMacAssembledA = st.assembledA;
+        tMacLayersA = st.layersA;
+        tMacRotY = st.rotY;
+        tCyanStreak = st.streak;
+        tCamZ = st.camZ;
+        tPhoneX = 9;
       } else {
-        // SCENE 6: Final Hero Shot
-        const p = smoothstep(0.91, 1.0, pTotal);
-        targetAssembledAlpha = 1;
-        targetLayersAlpha = 0;
-        targetSpread = 0;
-        targetRotY = lerp(0.22, -0.22, p);
-        targetCamZ = isCompact ? 8.6 : 6.4;
+        // 'auto' — Both Devices: Duo Intro -> iPhone Explode/Reassemble -> MacBook Explode/Reassemble -> Duo Finale
+        if (pTotal < 0.14) {
+          const p = smoothstep(0, 0.14, pTotal);
+          tMacX = lerp(isCompact ? -1.1 : -1.75, isCompact ? -1.0 : -1.55, p);
+          tPhoneX = lerp(isCompact ? 1.2 : 1.95, isCompact ? 1.1 : 1.75, p);
+          tMacAssembledA = 1;
+          tPhoneAssembledA = 1;
+          tCamZ = isCompact ? 10.6 : 8.2;
+        } else if (pTotal < 0.52) {
+          // iPhone 7-Layer Exploded Choreography
+          const localP = (pTotal - 0.14) / 0.38;
+          const st = evaluateSingleDevice(localP, isCompact);
+          tPhoneX = 0;
+          tPhoneSpread = st.spread;
+          tPhoneAssembledA = st.assembledA;
+          tPhoneLayersA = st.layersA;
+          tPhoneRotY = st.rotY;
+          tRoseStreak = st.streak;
+          tCamZ = st.camZ;
+          tMacX = -6.5;
+        } else if (pTotal < 0.88) {
+          // MacBook Pro 5-Layer Exploded Choreography
+          const localP = (pTotal - 0.52) / 0.36;
+          const st = evaluateSingleDevice(localP, isCompact);
+          tMacX = 0;
+          tMacSpread = st.spread;
+          tMacAssembledA = st.assembledA;
+          tMacLayersA = st.layersA;
+          tMacRotY = st.rotY;
+          tCyanStreak = st.streak;
+          tCamZ = st.camZ;
+          tPhoneX = 6.5;
+        } else {
+          // Final Duo Reveal
+          const p = smoothstep(0.88, 1.0, pTotal);
+          tMacX = lerp(-4.0, isCompact ? -1.0 : -1.55, p);
+          tPhoneX = lerp(4.0, isCompact ? 1.1 : 1.75, p);
+          tMacAssembledA = 1;
+          tPhoneAssembledA = 1;
+          tCamZ = isCompact ? 10.6 : 8.2;
+        }
       }
 
       const d = rm ? 1 : 0.12;
-      cur.spread = lerp(cur.spread, targetSpread, d);
-      cur.layersAlpha = lerp(cur.layersAlpha, targetLayersAlpha, d);
-      cur.assembledAlpha = lerp(cur.assembledAlpha, targetAssembledAlpha, d);
-      cur.rotY = lerp(cur.rotY, targetRotY + ptr.x * 0.1, d);
-      cur.rotX = lerp(cur.rotX, targetRotX + ptr.y * 0.05, d);
-      cur.camX = lerp(cur.camX, targetCamX, d);
-      cur.camY = lerp(cur.camY, targetCamY, d);
-      cur.camZ = lerp(cur.camZ, targetCamZ, d);
-      cur.lookX = lerp(cur.lookX, targetLookX, d);
-      cur.lookY = lerp(cur.lookY, targetLookY, d);
-      cur.streakOpacity = lerp(cur.streakOpacity, targetStreak, d);
+      cur.phoneX = lerp(cur.phoneX, tPhoneX, d);
+      cur.phoneSpread = lerp(cur.phoneSpread, tPhoneSpread, d);
+      cur.phoneAssembledA = lerp(cur.phoneAssembledA, tPhoneAssembledA, d);
+      cur.phoneLayersA = lerp(cur.phoneLayersA, tPhoneLayersA, d);
+      cur.phoneRotY = lerp(cur.phoneRotY, tPhoneRotY + ptr.x * 0.1, d);
+      cur.roseStreak = lerp(cur.roseStreak, tRoseStreak, d);
 
-      if (assembledMesh && assembledMat) {
-        assembledMat.opacity = cur.assembledAlpha;
-        assembledMesh.visible = cur.assembledAlpha > 0.01;
-        assembledMesh.scale.setScalar(1 + (1 - cur.assembledAlpha) * 0.06);
+      cur.macX = lerp(cur.macX, tMacX, d);
+      cur.macSpread = lerp(cur.macSpread, tMacSpread, d);
+      cur.macAssembledA = lerp(cur.macAssembledA, tMacAssembledA, d);
+      cur.macLayersA = lerp(cur.macLayersA, tMacLayersA, d);
+      cur.macRotY = lerp(cur.macRotY, tMacRotY + ptr.x * 0.08, d);
+      cur.cyanStreak = lerp(cur.cyanStreak, tCyanStreak, d);
+
+      cur.camZ = lerp(cur.camZ, tCamZ, d);
+
+      // Update iPhone
+      phoneRoot.position.set(cur.phoneX, 0, 0);
+      phoneRoot.rotation.set(ptr.y * 0.05, cur.phoneRotY, 0);
+      roseStreakMat.opacity = cur.roseStreak;
+
+      if (phoneAssembled && phoneAssembledMat) {
+        phoneAssembledMat.opacity = cur.phoneAssembledA;
+        phoneAssembled.visible = cur.phoneAssembledA > 0.01;
       }
-
-      layerMeshes.forEach(({ mesh, mat, spec }) => {
-        mat.opacity = cur.layersAlpha;
-        mesh.visible = cur.layersAlpha > 0.01;
+      phoneLayerMeshes.forEach(({ mesh, mat, spec }) => {
+        mat.opacity = cur.phoneLayersA;
+        mesh.visible = cur.phoneLayersA > 0.01;
         mesh.position.set(
-          lerp(spec.assembledPos[0], spec.explodedPos[0], cur.spread),
-          lerp(spec.assembledPos[1], spec.explodedPos[1], cur.spread),
-          lerp(spec.assembledPos[2], spec.explodedPos[2], cur.spread)
+          lerp(spec.assembledPos[0], spec.explodedPos[0], cur.phoneSpread),
+          lerp(spec.assembledPos[1], spec.explodedPos[1], cur.phoneSpread),
+          lerp(spec.assembledPos[2], spec.explodedPos[2], cur.phoneSpread)
         );
       });
 
-      phoneRoot.rotation.set(cur.rotX, cur.rotY, 0);
-      streakMat.opacity = cur.streakOpacity;
+      // Update MacBook
+      macRoot.position.set(cur.macX, 0, 0);
+      macRoot.rotation.set(ptr.y * 0.05, cur.macRotY, 0);
+      cyanStreakMat.opacity = cur.cyanStreak;
 
-      camera.position.set(cur.camX, cur.camY, cur.camZ);
-      camera.lookAt(cur.lookX, cur.lookY, 0);
+      if (macAssembled && macAssembledMat) {
+        macAssembledMat.opacity = cur.macAssembledA;
+        macAssembled.visible = cur.macAssembledA > 0.01;
+      }
+      macLayerMeshes.forEach(({ mesh, mat, spec }) => {
+        mat.opacity = cur.macLayersA;
+        mesh.visible = cur.macLayersA > 0.01;
+        mesh.position.set(
+          lerp(spec.assembledPos[0], spec.explodedPos[0], cur.macSpread),
+          lerp(spec.assembledPos[1], spec.explodedPos[1], cur.macSpread),
+          lerp(spec.assembledPos[2], spec.explodedPos[2], cur.macSpread)
+        );
+      });
+
+      camera.position.set(0, 0.05, cur.camZ);
+      camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
     };
