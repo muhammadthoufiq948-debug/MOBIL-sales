@@ -55,7 +55,7 @@ function createExtrudedPanel(
     bevelThickness: bevelSize,
     bevelSize,
     bevelSegments: 3,
-    curveSegments: 16,
+    curveSegments: 18,
   });
   geo.center();
   return new THREE.Mesh(geo, material);
@@ -79,135 +79,73 @@ function createHollowFrame(
   const geo = new THREE.ExtrudeGeometry(outer, {
     depth,
     bevelEnabled: true,
-    bevelThickness: 0.015,
-    bevelSize: 0.015,
+    bevelThickness: 0.016,
+    bevelSize: 0.016,
     bevelSegments: 3,
-    curveSegments: 16,
+    curveSegments: 18,
   });
   geo.center();
   return new THREE.Mesh(geo, material);
 }
 
-function createKeyboardTexture() {
+function createOLEDTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 512;
+  canvas.width = 512;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#090b10';
-  ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillStyle = '#040205';
+  ctx.fillRect(0, 0, 512, 1024);
 
-  // 6 rows of backlit Apple Magic Keyboard keys
-  const rows = [14, 14, 13, 12, 11, 8];
-  const rowY = [28, 102, 176, 250, 324, 398];
-  const keyH = 58;
+  const grad = ctx.createRadialGradient(256, 490, 30, 256, 490, 420);
+  grad.addColorStop(0, 'rgba(244, 63, 94, 0.78)');
+  grad.addColorStop(0.45, 'rgba(136, 19, 55, 0.48)');
+  grad.addColorStop(1, 'rgba(4, 2, 5, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 1024);
 
-  rows.forEach((count, rIdx) => {
-    const padX = 24;
-    const totalW = 1024 - padX * 2;
-    const gap = 10;
-    const keyW = (totalW - gap * (count - 1)) / count;
-    for (let c = 0; c < count; c++) {
-      const x = padX + c * (keyW + gap);
-      const y = rowY[rIdx];
-      ctx.fillStyle = '#181c24';
-      ctx.beginPath();
-      ctx.roundRect(x, y, keyW, keyH, 8);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-  });
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 240 + i * 145);
+    ctx.bezierCurveTo(180, 120 + i * 120, 330, 740 - i * 80, 512, 460 + i * 95);
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(251, 113, 133, 0.85)' : 'rgba(244, 63, 94, 0.55)';
+    ctx.lineWidth = 7 - i;
+    ctx.stroke();
+  }
+
+  // Dynamic Island
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.roundRect(174, 28, 164, 34, 17);
+  ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function createOLEDTexture(variant: 'iphone' | 'macbook') {
+function createShieldTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = variant === 'iphone' ? 512 : 1024;
-  canvas.height = variant === 'iphone' ? 1024 : 640;
+  canvas.width = 512;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#030305';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const grad = ctx.createLinearGradient(0, 0, 512, 1024);
+  grad.addColorStop(0, '#3f3f46');
+  grad.addColorStop(0.5, '#27272a');
+  grad.addColorStop(1, '#52525b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 1024);
 
-  if (variant === 'iphone') {
-    const grad = ctx.createRadialGradient(
-      canvas.width * 0.5,
-      canvas.height * 0.48,
-      30,
-      canvas.width * 0.5,
-      canvas.height * 0.48,
-      canvas.width * 0.85
-    );
-    grad.addColorStop(0, 'rgba(225, 29, 72, 0.72)');
-    grad.addColorStop(0.45, 'rgba(136, 19, 55, 0.45)');
-    grad.addColorStop(1, 'rgba(5, 2, 6, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Subtle brushed metal plate & thermal graphite sheet
+  ctx.fillStyle = '#18181b';
+  ctx.beginPath();
+  ctx.roundRect(42, 70, 428, 884, 24);
+  ctx.fill();
 
-    // Luminous burgundy silk waves
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height * (0.25 + i * 0.14));
-      ctx.bezierCurveTo(
-        canvas.width * 0.35,
-        canvas.height * (0.12 + i * 0.12),
-        canvas.width * 0.65,
-        canvas.height * (0.72 - i * 0.08),
-        canvas.width,
-        canvas.height * (0.45 + i * 0.1)
-      );
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(251, 113, 133, 0.65)' : 'rgba(244, 63, 94, 0.45)';
-      ctx.lineWidth = 6 - i;
-      ctx.stroke();
-    }
-
-    // Dynamic Island
-    ctx.fillStyle = '#000000';
-    ctx.beginPath();
-    ctx.roundRect(canvas.width * 0.34, 28, canvas.width * 0.32, 34, 17);
-    ctx.fill();
-  } else {
-    const grad = ctx.createRadialGradient(
-      canvas.width * 0.5,
-      canvas.height * 0.5,
-      40,
-      canvas.width * 0.5,
-      canvas.height * 0.5,
-      canvas.width * 0.65
-    );
-    grad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
-    grad.addColorStop(0.45, 'rgba(159, 18, 57, 0.38)');
-    grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < 5; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height * (0.78 - i * 0.1));
-      ctx.bezierCurveTo(
-        canvas.width * 0.3,
-        canvas.height * (0.2 + i * 0.09),
-        canvas.width * 0.7,
-        canvas.height * (0.85 - i * 0.1),
-        canvas.width,
-        canvas.height * (0.3 + i * 0.08)
-      );
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(125, 211, 252, 0.5)' : 'rgba(251, 113, 133, 0.45)';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-    }
-
-    // Subtle macOS-style dock bar
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.beginPath();
-    ctx.roundRect(canvas.width * 0.28, canvas.height - 46, canvas.width * 0.44, 24, 12);
-    ctx.fill();
-  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -217,53 +155,106 @@ function createOLEDTexture(variant: 'iphone' | 'macbook') {
 function createPCBTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
-  canvas.height = 512;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#0d1117';
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#0b0e14';
+  ctx.fillRect(0, 0, 512, 1024);
 
-  // Fine copper & gold micro-traces
-  ctx.strokeStyle = 'rgba(217, 159, 68, 0.32)';
+  // Copper/gold micro-traces
+  ctx.strokeStyle = 'rgba(217, 159, 68, 0.35)';
   ctx.lineWidth = 2;
-  for (let i = 24; i < 488; i += 22) {
+  for (let i = 36; i < 988; i += 24) {
     ctx.beginPath();
     ctx.moveTo(20, i);
-    ctx.lineTo(180, i);
-    ctx.lineTo(210, i + 10);
-    ctx.lineTo(492, i + 10);
+    ctx.lineTo(190, i);
+    ctx.lineTo(220, i + 12);
+    ctx.lineTo(492, i + 12);
     ctx.stroke();
   }
 
-  // SMD components
-  ctx.fillStyle = '#1f2937';
-  for (let x = 40; x < 460; x += 48) {
-    for (let y = 40; y < 460; y += 56) {
-      if (x > 170 && x < 340 && y > 170 && y < 340) continue;
-      ctx.fillRect(x, y, 22, 14);
-      ctx.fillStyle = '#d97706';
-      ctx.fillRect(x, y, 4, 14);
-      ctx.fillRect(x + 18, y, 4, 14);
+  // SMD Chips
+  for (let x = 36; x < 450; x += 62) {
+    for (let y = 44; y < 940; y += 72) {
+      if (x > 130 && x < 380 && y > 340 && y < 560) continue;
       ctx.fillStyle = '#1f2937';
+      ctx.fillRect(x, y, 34, 24);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(x, y, 5, 24);
+      ctx.fillRect(x + 29, y, 5, 24);
     }
   }
 
-  // Central Pro Silicon Die
-  const chipGrad = ctx.createLinearGradient(196, 196, 316, 316);
+  // Central Pro Neural Silicon SoC
+  const chipGrad = ctx.createLinearGradient(166, 370, 346, 550);
   chipGrad.addColorStop(0, '#f59e0b');
   chipGrad.addColorStop(0.5, '#fde68a');
   chipGrad.addColorStop(1, '#b45309');
   ctx.fillStyle = chipGrad;
   ctx.beginPath();
-  ctx.roundRect(196, 196, 120, 120, 12);
+  ctx.roundRect(166, 370, 180, 180, 14);
   ctx.fill();
 
   ctx.fillStyle = '#111827';
-  ctx.font = 'bold 20px sans-serif';
+  ctx.font = 'bold 28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PRO', 256, 250);
-  ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('SILICON', 256, 272);
+  ctx.fillText('PRO', 256, 452);
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('SILICON', 256, 482);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createBatteryTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#18181b';
+  ctx.fillRect(0, 0, 512, 1024);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(18, 18, 476, 988);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.font = '600 28px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Rechargeable', 256, 430);
+  ctx.fillText('Li-ion Battery', 256, 470);
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.font = '500 22px sans-serif';
+  ctx.fillText('3.88V  •  18.2Wh', 256, 516);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createLightStreakTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 512, 0);
+  grad.addColorStop(0, 'rgba(244, 63, 94, 0)');
+  grad.addColorStop(0.5, 'rgba(251, 113, 133, 0.85)');
+  grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+
+  const vGrad = ctx.createLinearGradient(0, 0, 0, 64);
+  vGrad.addColorStop(0, 'rgba(0,0,0,0)');
+  vGrad.addColorStop(0.5, 'rgba(255,255,255,1)');
+  vGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 24, 512, 16);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.fillStyle = vGrad;
+  ctx.fillRect(0, 0, 512, 64);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -292,7 +283,7 @@ export default function ThreeProductStage({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.25;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -301,408 +292,313 @@ export default function ThreeProductStage({
     scene.environment = envTex;
 
     const camera = new THREE.PerspectiveCamera(
-      36,
+      34,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
       0.1,
       100
     );
-    camera.position.set(0, 0.7, 9.2);
+    camera.position.set(0, 0.2, 7.6);
 
-    // Studio Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    // Pitch-Black Studio Lighting + Burgundy/Rose Metallic Rim Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(4, 6, 6);
+    keyLight.position.set(3.5, 5, 6);
     scene.add(keyLight);
 
-    const burgundyRim = new THREE.DirectionalLight(0xf43f5e, 2.4);
-    burgundyRim.position.set(-5, 3, -4);
-    scene.add(burgundyRim);
+    const roseRimLeft = new THREE.DirectionalLight(0xf43f5e, 2.8);
+    roseRimLeft.position.set(-5, 2, -2);
+    scene.add(roseRimLeft);
 
-    const cyanFill = new THREE.DirectionalLight(0x38bdf8, 1.5);
-    cyanFill.position.set(5, -2, 3);
-    scene.add(cyanFill);
+    const burgundyRimRight = new THREE.DirectionalLight(0xe11d48, 2.2);
+    burgundyRimRight.position.set(5, -1, -3);
+    scene.add(burgundyRimRight);
 
-    // Shared Materials
-    const spaceBlackMat = new THREE.MeshStandardMaterial({
-      color: 0x161922,
-      metalness: 0.9,
-      roughness: 0.24,
-    });
-    const darkAnodizedMat = new THREE.MeshStandardMaterial({
-      color: 0x0b0d12,
-      metalness: 0.85,
-      roughness: 0.35,
-    });
+    // Materials
     const burgundyTitaniumMat = new THREE.MeshStandardMaterial({
       color: 0x6b1229,
-      metalness: 0.88,
-      roughness: 0.22,
+      metalness: 0.9,
+      roughness: 0.2,
     });
     const burgundyMatteGlassMat = new THREE.MeshStandardMaterial({
       color: 0x4b0b1d,
-      metalness: 0.45,
-      roughness: 0.28,
+      metalness: 0.42,
+      roughness: 0.26,
     });
-    const copperCoilMat = new THREE.MeshStandardMaterial({
-      color: 0xd98a3c,
-      metalness: 0.94,
-      roughness: 0.2,
-    });
-    const batteryMat = new THREE.MeshStandardMaterial({
-      color: 0x1f2937,
-      metalness: 0.65,
-      roughness: 0.35,
+    const darkAnodizedMat = new THREE.MeshStandardMaterial({
+      color: 0x090b10,
+      metalness: 0.85,
+      roughness: 0.32,
     });
     const sapphireGlassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0f172a,
+      color: 0x090d16,
       metalness: 0.15,
-      roughness: 0.05,
+      roughness: 0.04,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      reflectivity: 0.95,
+      clearcoatRoughness: 0.03,
+      reflectivity: 0.98,
+    });
+
+    const oledTex = createOLEDTexture();
+    const oledMat = new THREE.MeshStandardMaterial({
+      map: oledTex,
+      emissive: 0xffffff,
+      emissiveMap: oledTex,
+      emissiveIntensity: 0.95,
+      roughness: 0.1,
+      metalness: 0.08,
+    });
+
+    const shieldTex = createShieldTexture();
+    const shieldMat = new THREE.MeshStandardMaterial({
+      map: shieldTex,
+      metalness: 0.78,
+      roughness: 0.28,
     });
 
     const pcbTex = createPCBTexture();
     const pcbMat = new THREE.MeshStandardMaterial({
       map: pcbTex,
+      metalness: 0.48,
+      roughness: 0.38,
+    });
+
+    const batteryTex = createBatteryTexture();
+    const batteryMat = new THREE.MeshStandardMaterial({
+      map: batteryTex,
       metalness: 0.45,
-      roughness: 0.42,
-    });
-
-    const iphoneScreenTex = createOLEDTexture('iphone');
-    const iphoneScreenMat = new THREE.MeshStandardMaterial({
-      map: iphoneScreenTex,
-      emissive: 0xffffff,
-      emissiveMap: iphoneScreenTex,
-      emissiveIntensity: 0.85,
-      roughness: 0.12,
-      metalness: 0.1,
-    });
-
-    const macScreenTex = createOLEDTexture('macbook');
-    const macScreenMat = new THREE.MeshStandardMaterial({
-      map: macScreenTex,
-      emissive: 0xffffff,
-      emissiveMap: macScreenTex,
-      emissiveIntensity: 0.9,
-      roughness: 0.1,
-      metalness: 0.1,
+      roughness: 0.4,
     });
 
     // =========================================================
-    // 1. SPACE BLACK MACBOOK PRO (Explodable 3D Layers)
+    // 7 INDEPENDENT IPHONE 18 PRO MAX BURGUNDY COMPONENTS
     // =========================================================
-    const macGroup = new THREE.Group();
-    scene.add(macGroup);
+    const phoneRoot = new THREE.Group();
+    scene.add(phoneRoot);
 
-    const macBottomShell = createExtrudedPanel(3.4, 2.35, 0.07, 0.14, spaceBlackMat, 0.02);
-    macBottomShell.rotation.x = Math.PI / 2;
-    macGroup.add(macBottomShell);
+    // 1. Front OLED Display
+    const frontDisplay = createExtrudedPanel(1.46, 3.02, 0.04, 0.23, darkAnodizedMat, 0.012);
+    const oledFace = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 2.92), oledMat);
+    oledFace.position.z = 0.034;
+    frontDisplay.add(oledFace);
+    phoneRoot.add(frontDisplay);
 
-    const macBattery = createExtrudedPanel(2.6, 1.05, 0.045, 0.06, batteryMat, 0.01);
-    macBattery.rotation.x = Math.PI / 2;
-    macBattery.position.set(0, 0.05, 0.42);
-    macGroup.add(macBattery);
+    // 2. Display Shield Plate
+    const displayShield = createExtrudedPanel(1.38, 2.88, 0.028, 0.18, shieldMat, 0.008);
+    phoneRoot.add(displayShield);
 
-    const macLogicBoard = createExtrudedPanel(2.4, 0.78, 0.04, 0.05, pcbMat, 0.01);
-    macLogicBoard.rotation.x = Math.PI / 2;
-    macLogicBoard.position.set(0, 0.06, -0.45);
-    macGroup.add(macLogicBoard);
+    // 3. Motherboard / Logic Board
+    const motherboard = createExtrudedPanel(0.58, 2.15, 0.042, 0.05, pcbMat, 0.008);
+    phoneRoot.add(motherboard);
 
-    // Dual Cooling Fans
-    const fanGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.04, 24);
-    const fanLeft = new THREE.Mesh(fanGeo, darkAnodizedMat);
-    fanLeft.position.set(-0.92, 0.08, -0.5);
-    const fanRight = new THREE.Mesh(fanGeo, darkAnodizedMat);
-    fanRight.position.set(0.92, 0.08, -0.5);
-    macGroup.add(fanLeft, fanRight);
+    // 4. Rechargeable Li-ion Battery
+    const battery = createExtrudedPanel(0.86, 1.85, 0.068, 0.07, batteryMat, 0.01);
+    phoneRoot.add(battery);
 
-    // Keyboard Deck + Trackpad
-    const macKeyboardDeck = new THREE.Group();
-    const deckBase = createExtrudedPanel(3.38, 2.33, 0.04, 0.14, spaceBlackMat, 0.012);
-    deckBase.rotation.x = Math.PI / 2;
-    macKeyboardDeck.add(deckBase);
+    // 5. Triple Camera Assembly (elevated module)
+    const cameraAssembly = new THREE.Group();
+    const camHousing = createExtrudedPanel(0.82, 0.82, 0.08, 0.17, burgundyTitaniumMat, 0.015);
+    cameraAssembly.add(camHousing);
 
-    const keyWell = createExtrudedPanel(2.75, 1.05, 0.018, 0.04, darkAnodizedMat, 0.005);
-    keyWell.rotation.x = Math.PI / 2;
-    keyWell.position.set(0, 0.025, -0.25);
-    macKeyboardDeck.add(keyWell);
-
-    const kbTex = createKeyboardTexture();
-    const kbSurface = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.68, 1.0),
-      new THREE.MeshStandardMaterial({
-        map: kbTex,
-        emissive: 0xffffff,
-        emissiveMap: kbTex,
-        emissiveIntensity: 0.35,
-        roughness: 0.35,
-      })
-    );
-    kbSurface.rotation.x = -Math.PI / 2;
-    kbSurface.position.set(0, 0.042, -0.25);
-    macKeyboardDeck.add(kbSurface);
-
-    const trackpad = createExtrudedPanel(1.25, 0.78, 0.012, 0.05, darkAnodizedMat, 0.004);
-    trackpad.rotation.x = Math.PI / 2;
-    trackpad.position.set(0, 0.024, 0.65);
-    macKeyboardDeck.add(trackpad);
-
-    macKeyboardDeck.position.set(0, 0.09, 0);
-    macGroup.add(macKeyboardDeck);
-
-    // Hinged Display Lid
-    const macLidPivot = new THREE.Group();
-    macLidPivot.position.set(0, 0.13, -1.16);
-    macGroup.add(macLidPivot);
-
-    const macLidShell = createExtrudedPanel(3.4, 2.35, 0.055, 0.14, spaceBlackMat, 0.016);
-    macLidShell.position.set(0, 1.175, 0);
-    macLidPivot.add(macLidShell);
-
-    const macDisplay = new THREE.Mesh(new THREE.PlaneGeometry(3.16, 2.08), macScreenMat);
-    macDisplay.position.set(0, 1.19, 0.046);
-    macLidPivot.add(macDisplay);
-
-    // =========================================================
-    // 2. DEEP BURGUNDY IPHONE 18 PRO MAX (Explodable 3D Layers)
-    // =========================================================
-    const phoneGroup = new THREE.Group();
-    scene.add(phoneGroup);
-
-    const phoneBackGlass = createExtrudedPanel(1.48, 3.04, 0.045, 0.24, burgundyMatteGlassMat, 0.015);
-    phoneGroup.add(phoneBackGlass);
-
-    const phoneMagSafe = new THREE.Group();
-    const coilMesh = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.44, 48), copperCoilMat);
-    coilMesh.position.z = 0.032;
-    const alignBar = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.22), copperCoilMat);
-    alignBar.position.set(0, -0.56, 0.032);
-    phoneMagSafe.add(coilMesh, alignBar);
-    phoneGroup.add(phoneMagSafe);
-
-    const phoneFrame = createHollowFrame(1.54, 3.1, 0.09, 0.14, 0.26, burgundyTitaniumMat);
-    phoneGroup.add(phoneFrame);
-
-    const phoneBattery = createExtrudedPanel(0.92, 1.82, 0.075, 0.08, batteryMat, 0.01);
-    phoneBattery.position.set(-0.12, -0.22, 0);
-    phoneGroup.add(phoneBattery);
-
-    const phoneLogicBoard = createExtrudedPanel(0.55, 1.55, 0.055, 0.05, pcbMat, 0.008);
-    phoneLogicBoard.position.set(0.32, 0.18, 0);
-    phoneGroup.add(phoneLogicBoard);
-
-    const phoneDisplay = createExtrudedPanel(1.46, 3.02, 0.045, 0.23, darkAnodizedMat, 0.012);
-    const oledFace = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 2.92), iphoneScreenMat);
-    oledFace.position.z = 0.036;
-    phoneDisplay.add(oledFace);
-    phoneGroup.add(phoneDisplay);
-
-    // Detachable Triple-Lens Pro Camera Module
-    const phoneCameraPlateau = createExtrudedPanel(0.76, 0.78, 0.06, 0.16, burgundyTitaniumMat, 0.015);
-    phoneCameraPlateau.position.set(-0.32, 0.98, -0.06);
-    phoneGroup.add(phoneCameraPlateau);
-
-    const createLens = (x: number, y: number) => {
+    const addCamLens = (lx: number, ly: number) => {
       const g = new THREE.Group();
       const ring = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.145, 0.145, 0.09, 32),
+        new THREE.CylinderGeometry(0.15, 0.15, 0.1, 32),
         burgundyTitaniumMat
       );
       ring.rotation.x = Math.PI / 2;
       const glass = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.115, 0.115, 0.098, 32),
+        new THREE.CylinderGeometry(0.12, 0.12, 0.11, 32),
         sapphireGlassMat
       );
       glass.rotation.x = Math.PI / 2;
       g.add(ring, glass);
-      g.position.set(x, y, -0.1);
-      return g;
+      g.position.set(lx, ly, -0.04);
+      cameraAssembly.add(g);
     };
+    addCamLens(-0.18, 0.18);
+    addCamLens(-0.18, -0.18);
+    addCamLens(0.18, 0.0);
 
-    const lens1 = createLens(-0.48, 1.14);
-    const lens2 = createLens(-0.48, 0.8);
-    const lens3 = createLens(-0.16, 0.97);
-    phoneGroup.add(lens1, lens2, lens3);
+    const flash = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 0.09, 20),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xfde68a, emissiveIntensity: 0.45 })
+    );
+    flash.rotation.x = Math.PI / 2;
+    flash.position.set(0.2, 0.24, -0.04);
+    cameraAssembly.add(flash);
+    phoneRoot.add(cameraAssembly);
 
-    // Animation loop (smooth 60 FPS)
+    // 6. Internal Burgundy Titanium Chassis (Hollow CNC Frame)
+    const titaniumChassis = createHollowFrame(1.54, 3.1, 0.095, 0.14, 0.26, burgundyTitaniumMat);
+    phoneRoot.add(titaniumChassis);
+
+    // 7. Rear Burgundy Glass Panel
+    const rearGlass = createExtrudedPanel(1.48, 3.04, 0.042, 0.24, burgundyMatteGlassMat, 0.014);
+    const rearPlateau = createExtrudedPanel(1.26, 0.88, 0.03, 0.18, burgundyTitaniumMat, 0.01);
+    rearPlateau.position.set(0, 0.94, -0.035);
+    rearGlass.add(rearPlateau);
+    phoneRoot.add(rearGlass);
+
+    // Pink-Burgundy Horizontal Light Streaks (visible during disassembly)
+    const streakTex = createLightStreakTexture();
+    const streakMat = new THREE.MeshBasicMaterial({
+      map: streakTex,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const streaks: THREE.Mesh[] = [];
+    [-0.9, -0.15, 0.65].forEach((sy, idx) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 0.28), streakMat);
+      m.position.set(0, sy, -0.35 + idx * 0.25);
+      phoneRoot.add(m);
+      streaks.push(m);
+    });
+
+    // Subtle Reflective Studio Floor
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x050205,
+      metalness: 0.92,
+      roughness: 0.22,
+    });
+    const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), floorMat);
+    studioFloor.rotation.x = -Math.PI / 2;
+    studioFloor.position.y = -2.05;
+    scene.add(studioFloor);
+
+    // Smooth Scroll-Linked Render Loop (NO AUTOPLAY)
     let rafId = 0;
-    const clock = new THREE.Clock();
     const cur = {
-      macExplode: 0,
-      phoneExplode: 0,
-      macX: -2.1,
-      macY: -0.4,
-      macZ: 0,
-      macRotY: 0.35,
-      macRotX: 0.16,
-      macLid: -0.35,
-      phoneX: 2.35,
-      phoneY: 0.1,
-      phoneZ: 0.25,
-      phoneRotY: -0.45,
-      phoneRotX: 0.08,
       camX: 0,
-      camY: 0.55,
-      camZ: 9.2,
+      camY: 0.18,
+      camZ: 7.4,
+      lookX: 0,
+      lookY: 0,
+      rotY: 0.22,
+      rotX: 0.04,
+      spread: 0,
+      camLift: 0,
+      streakOpacity: 0,
     };
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
       const { scrollProgress: sp, mode: m, pointer: ptr, reducedMotion: rm } = stateRef.current;
 
       const isCompact = container.clientWidth < 768;
-      const baseCamZ = isCompact ? 11.4 : 8.9;
+      const effectiveProgress = m === 'iphone' ? 0.45 : clamp01(sp);
 
-      // Determine target animation state based on scroll or manual mode
-      let targetMacExplode = 0;
-      let targetPhoneExplode = 0;
-      let targetMacX = isCompact ? -1.1 : -2.05;
-      let targetMacY = isCompact ? -0.95 : -0.45;
-      let targetMacZ = 0;
-      let targetMacRotY = 0.36;
-      let targetMacRotX = 0.15;
-      let targetMacLid = -0.34;
-
-      let targetPhoneX = isCompact ? 1.25 : 2.3;
-      let targetPhoneY = isCompact ? 1.05 : 0.1;
-      let targetPhoneZ = 0.3;
-      let targetPhoneRotY = -0.46;
-      let targetPhoneRotX = 0.08;
-
+      // 6-SCENE SCROLL-CONTROLLED CHOREOGRAPHY
+      let targetSpread = 0;
+      let targetCamLift = 0;
+      let targetRotY = 0.22;
+      let targetRotX = 0.04;
       let targetCamX = 0;
-      let targetCamY = 0.45;
-      let targetCamZ = baseCamZ;
+      let targetCamY = 0.15;
+      let targetCamZ = isCompact ? 9.6 : 7.2;
+      let targetLookX = 0;
+      let targetLookY = 0;
+      let targetStreak = 0;
 
-      const autoPulse = rm ? 0 : (Math.sin(t * 0.75) * 0.5 + 0.5);
-
-      if (m === 'macbook') {
-        targetMacX = 0;
-        targetMacY = -0.82;
-        targetMacZ = 0.2;
-        targetMacRotY = rm ? 0.32 : Math.sin(t * 0.45) * 0.45 + 0.22;
-        targetMacRotX = 0.22;
-        targetMacLid = -0.28;
-        targetMacExplode = Math.max(autoPulse * 0.85, smoothstep(0.05, 0.7, sp));
-        targetPhoneX = 9.5;
-        targetCamZ = isCompact ? 10.8 : 8.5;
-      } else if (m === 'iphone') {
-        targetPhoneX = 0;
-        targetPhoneY = 0.05;
-        targetPhoneZ = 0.6;
-        targetPhoneRotY = rm ? -0.35 : Math.sin(t * 0.55) * 0.75;
-        targetPhoneExplode = Math.max(autoPulse * 0.9, smoothstep(0.05, 0.7, sp));
-        targetMacX = -9.5;
-        targetCamZ = isCompact ? 9.2 : 6.9;
-      } else if (m === 'duo') {
-        targetMacLid = -0.38;
-        targetMacRotY = 0.38 + Math.sin(t * 0.35) * 0.12;
-        targetPhoneRotY = -0.46 + Math.cos(t * 0.4) * 0.18;
-      } else {
-        // 'auto' — 4-Act Cinematic Scroll Choreography
-        if (sp < 0.25) {
-          // Act 1: Combined Entry & Opening
-          const p = smoothstep(0, 0.25, sp);
-          targetMacX = lerp(isCompact ? -1.4 : -2.6, isCompact ? -0.9 : -1.95, p);
-          targetPhoneX = lerp(isCompact ? 1.5 : 2.8, isCompact ? 1.0 : 2.2, p);
-          targetMacLid = lerp(Math.PI * 0.48, -0.36, smoothstep(0.02, 0.22, sp));
-          targetMacRotY = lerp(0.55, 0.32, p);
-          targetPhoneRotY = lerp(-0.85, -0.35, p);
-        } else if (sp < 0.55) {
-          // Act 2: MacBook Pro 3D Exploded View
-          const p = smoothstep(0.25, 0.55, sp);
-          targetMacX = lerp(isCompact ? -0.9 : -1.95, 0, smoothstep(0.25, 0.35, sp));
-          targetMacY = -0.78;
-          targetMacZ = 0.2;
-          targetMacRotY = 0.25 + Math.sin(p * Math.PI) * 0.65;
-          targetMacRotX = 0.22;
-          targetMacLid = -0.28;
-          targetMacExplode = Math.sin(p * Math.PI);
-          targetPhoneX = isCompact ? 6.5 : 8.5;
-          targetCamZ = isCompact ? 10.8 : 8.5;
-        } else if (sp < 0.82) {
-          // Act 3: iPhone 18 Pro Max Burgundy 3D Exploded View
-          const p = smoothstep(0.55, 0.82, sp);
-          targetPhoneX = lerp(isCompact ? 3.5 : 4.5, 0, smoothstep(0.55, 0.65, sp));
-          targetPhoneY = 0.05;
-          targetPhoneZ = 0.8;
-          targetPhoneRotY = -0.4 + p * Math.PI * 1.1;
-          targetPhoneExplode = Math.sin(p * Math.PI);
-          targetMacX = isCompact ? -6.5 : -7.5;
-          targetCamZ = isCompact ? 8.6 : 6.5;
+      if (effectiveProgress < 0.14) {
+        // SCENE 1: Initial Assembled Burgundy iPhone (slow 3D rotation)
+        const p = smoothstep(0, 0.14, effectiveProgress);
+        targetRotY = lerp(-0.25, 0.35, p);
+        targetSpread = 0;
+      } else if (effectiveProgress < 0.34) {
+        // SCENE 2: Scroll to Disassemble
+        const p = smoothstep(0.14, 0.34, effectiveProgress);
+        targetSpread = p;
+        targetCamLift = p * 0.72;
+        targetRotY = lerp(0.35, 0.52, p);
+        targetCamZ = lerp(isCompact ? 9.6 : 7.2, isCompact ? 11.4 : 8.6, p);
+        targetStreak = p * 0.55;
+      } else if (effectiveProgress < 0.56) {
+        // SCENE 3: Full 7-Layer Exploded View (Camera slowly travels around)
+        const p = smoothstep(0.34, 0.56, effectiveProgress);
+        targetSpread = 1;
+        targetCamLift = 0.72;
+        targetRotY = lerp(0.52, -0.45, p);
+        targetRotX = lerp(0.04, 0.12, Math.sin(p * Math.PI));
+        targetCamZ = isCompact ? 11.6 : 8.8;
+        targetStreak = 0.65;
+      } else if (effectiveProgress < 0.76) {
+        // SCENE 4: Component Details (Camera zooms to Triple Camera -> Motherboard -> Battery -> Chassis)
+        const p = smoothstep(0.56, 0.76, effectiveProgress);
+        targetSpread = 1;
+        targetCamLift = 0.72;
+        targetRotY = lerp(-0.45, 0.28, p);
+        targetCamZ = isCompact ? 7.2 : 5.1;
+        targetStreak = 0.45;
+        if (p < 0.28) {
+          targetLookX = 0.15;
+          targetLookY = 0.95;
+        } else if (p < 0.55) {
+          targetLookX = -0.65;
+          targetLookY = 0.0;
+        } else if (p < 0.8) {
+          targetLookX = 0.1;
+          targetLookY = -0.2;
         } else {
-          // Act 4: Reassembly & Final Duo Reveal
-          const p = smoothstep(0.82, 1.0, sp);
-          targetMacX = lerp(-4.5, isCompact ? -0.95 : -1.9, p);
-          targetPhoneX = lerp(4.5, isCompact ? 1.05 : 2.15, p);
-          targetMacLid = -0.34;
-          targetMacRotY = lerp(-0.5, 0.34, p);
-          targetPhoneRotY = lerp(0.8, -0.42, p);
-          targetCamZ = baseCamZ;
+          targetLookX = 0.95;
+          targetLookY = 0.0;
         }
+      } else if (effectiveProgress < 0.91) {
+        // SCENE 5: Reassembly (All 7 components return smoothly)
+        const p = smoothstep(0.76, 0.91, effectiveProgress);
+        targetSpread = 1 - p;
+        targetCamLift = (1 - p) * 0.72;
+        targetRotY = lerp(0.28, 0.4, p);
+        targetCamZ = lerp(isCompact ? 7.2 : 5.1, isCompact ? 9.6 : 7.2, p);
+        targetStreak = (1 - p) * 0.45;
+      } else {
+        // SCENE 6: Final Hero Shot (Front & Rear Burgundy Rotation)
+        const p = smoothstep(0.91, 1.0, effectiveProgress);
+        targetSpread = 0;
+        targetRotY = lerp(0.4, Math.PI + 0.35, p);
+        targetCamZ = isCompact ? 9.2 : 6.9;
       }
 
-      const d = rm ? 1 : 0.085;
-      cur.macExplode = lerp(cur.macExplode, targetMacExplode, d);
-      cur.phoneExplode = lerp(cur.phoneExplode, targetPhoneExplode, d);
-      cur.macX = lerp(cur.macX, targetMacX, d);
-      cur.macY = lerp(cur.macY, targetMacY, d);
-      cur.macZ = lerp(cur.macZ, targetMacZ, d);
-      cur.macRotY = lerp(cur.macRotY, targetMacRotY + ptr.x * 0.14, d);
-      cur.macRotX = lerp(cur.macRotX, targetMacRotX + ptr.y * 0.08, d);
-      cur.macLid = lerp(cur.macLid, targetMacLid, d);
-
-      cur.phoneX = lerp(cur.phoneX, targetPhoneX, d);
-      cur.phoneY = lerp(cur.phoneY, targetPhoneY, d);
-      cur.phoneZ = lerp(cur.phoneZ, targetPhoneZ, d);
-      cur.phoneRotY = lerp(cur.phoneRotY, targetPhoneRotY + ptr.x * 0.18, d);
-      cur.phoneRotX = lerp(cur.phoneRotX, targetPhoneRotX + ptr.y * 0.08, d);
-
+      const d = rm ? 1 : 0.12;
+      cur.spread = lerp(cur.spread, targetSpread, d);
+      cur.camLift = lerp(cur.camLift, targetCamLift, d);
+      cur.rotY = lerp(cur.rotY, targetRotY + ptr.x * 0.12, d);
+      cur.rotX = lerp(cur.rotX, targetRotX + ptr.y * 0.06, d);
       cur.camX = lerp(cur.camX, targetCamX, d);
       cur.camY = lerp(cur.camY, targetCamY, d);
       cur.camZ = lerp(cur.camZ, targetCamZ, d);
+      cur.lookX = lerp(cur.lookX, targetLookX, d);
+      cur.lookY = lerp(cur.lookY, targetLookY, d);
+      cur.streakOpacity = lerp(cur.streakOpacity, targetStreak, d);
 
-      const floatOffset = rm ? 0 : Math.sin(t * 1.6) * 0.06;
+      const s = cur.spread;
 
-      // Apply MacBook transforms + Exploded Layers
-      macGroup.position.set(cur.macX, cur.macY + floatOffset, cur.macZ);
-      macGroup.rotation.set(cur.macRotX, cur.macRotY, 0);
+      // Exact 7-Layer Parallel Horizontal Alignment (Left -> Right matching reference image)
+      // 1. Front OLED Display (far left)
+      frontDisplay.position.set(-2.35 * s, 0, 0.15 * s);
+      // 2. Display Shield
+      displayShield.position.set(-1.55 * s, 0, 0.08 * s);
+      // 3. Motherboard
+      motherboard.position.set(-0.78 * s, 0.05 * s, 0);
+      // 4. Triple Camera Assembly (elevated above battery)
+      cameraAssembly.position.set(
+        lerp(-0.32, 0.05, s),
+        lerp(0.98, 0.96 + cur.camLift * 0.32, s),
+        lerp(-0.08, -0.05, s)
+      );
+      // 5. Li-ion Battery
+      battery.position.set(lerp(-0.1, 0.05, s), lerp(-0.22, -0.34, s), 0);
+      // 6. Internal Titanium Chassis
+      titaniumChassis.position.set(0.92 * s, 0, -0.06 * s);
+      // 7. Rear Burgundy Glass (far right)
+      rearGlass.position.set(1.85 * s, 0, -0.14 * s);
 
-      const me = cur.macExplode;
-      macBottomShell.position.y = -0.35 * me;
-      macBattery.position.y = 0.05 + 0.12 * me;
-      macLogicBoard.position.y = 0.06 + 0.42 * me;
-      fanLeft.position.y = 0.08 + 0.52 * me;
-      fanRight.position.y = 0.08 + 0.52 * me;
-      if (!rm) {
-        fanLeft.rotation.y = t * 4;
-        fanRight.rotation.y = -t * 4;
-      }
-      macKeyboardDeck.position.y = 0.09 + 0.85 * me;
-      macKeyboardDeck.position.z = 0.42 * me;
-      macLidPivot.position.y = 0.13 + 1.35 * me;
-      macLidPivot.rotation.x = cur.macLid - 0.25 * me;
-
-      // Apply iPhone transforms + Exploded Layers
-      phoneGroup.position.set(cur.phoneX, cur.phoneY - floatOffset, cur.phoneZ);
-      phoneGroup.rotation.set(cur.phoneRotX, cur.phoneRotY, 0);
-
-      const pe = cur.phoneExplode;
-      phoneBackGlass.position.z = -1.25 * pe;
-      phoneMagSafe.position.z = -0.78 * pe;
-      phoneFrame.position.z = 0;
-      phoneBattery.position.z = 0.45 * pe;
-      phoneLogicBoard.position.z = 0.82 * pe;
-      phoneDisplay.position.z = 1.35 * pe;
-
-      phoneCameraPlateau.position.z = -0.06 - 1.55 * pe;
-      lens1.position.z = -0.1 - 1.95 * pe;
-      lens2.position.z = -0.1 - 2.1 * pe;
-      lens3.position.z = -0.1 - 2.25 * pe;
+      phoneRoot.rotation.set(cur.rotX, cur.rotY, 0);
+      streakMat.opacity = cur.streakOpacity;
 
       camera.position.set(cur.camX, cur.camY, cur.camZ);
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(cur.lookX, cur.lookY, 0);
 
       renderer.render(scene, camera);
     };
@@ -724,10 +620,11 @@ export default function ThreeProductStage({
       ro.disconnect();
       pmrem.dispose();
       envTex.dispose();
+      oledTex.dispose();
+      shieldTex.dispose();
       pcbTex.dispose();
-      kbTex.dispose();
-      iphoneScreenTex.dispose();
-      macScreenTex.dispose();
+      batteryTex.dispose();
+      streakTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
